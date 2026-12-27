@@ -9,18 +9,147 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const money = (n) => `${new Intl.NumberFormat('en-EG', { maximumFractionDigits: 0 }).format(Math.round(n || 0))} ج.م`;
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-const state = { settings: null, items: [], orders: [], tab: 'orders', filter: 'live', q: '', editing: null, sound: false, seen: new Set(), loaded: false };
+const NOTIFY_KEY = 'rm.notify.v1';
+const savedPrefs = (() => {
+  try { return JSON.parse(localStorage.getItem(NOTIFY_KEY) || '{}') || {}; } catch { return {}; }
+})();
+
+const state = {
+  settings: null, items: [], orders: [], tab: 'orders', filter: 'live', q: '', editing: null,
+  sound: savedPrefs.sound !== false,   // preference; only audible once the browser is unlocked
+  audioReady: false,                   // true after the first tap that starts the audio context
+  seen: new Set(), loaded: false, alert: null, flashId: null,
+};
+
+const savePrefs = () => {
+  try { localStorage.setItem(NOTIFY_KEY, JSON.stringify({ sound: state.sound })); } catch { /* private mode */ }
+};
 
 let audioCtx = null;
-function beep() {
-  if (!state.sound) return;
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.connect(g); g.connect(audioCtx.destination);
-  o.frequency.value = 880; g.gain.value = 0.05;
-  o.start(); o.stop(audioCtx.currentTime + 0.22);
+function ensureAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
 }
+
+/* a soft three-note chime: A5 -> D6 -> E6, sine, quick attack and a long tail */
+function playChime({ force = false } = {}) {
+  if (!force && !state.sound) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [[880, 0, 0.12, 0.5], [1174.66, 0.13, 0.1, 0.55], [1318.51, 0.26, 0.14, 0.9]].forEach(([freq, at, peak, len]) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    const t = now + at;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + len + 0.05);
+  });
+}
+
+function enableAudio() {
+  const ctx = ensureAudio();
+  if (!ctx) { toast('المتصفح ده مش بيدعم الصوت'); return; }
+  ctx.resume();
+  state.audioReady = true;
+  state.sound = true;
+  savePrefs();
+  playChime({ force: true });
+  syncSoundBtn();
+  if (state.tab === 'orders') render();
+}
+
+function toggleSound() {
+  if (!state.audioReady) return enableAudio();
+  state.sound = !state.sound;
+  savePrefs();
+  syncSoundBtn();
+  if (state.sound) playChime({ force: true });
+  if (state.tab === 'orders') render();
+}
+
+function syncSoundBtn() {
+  const b = $('#soundBtn');
+  if (!b) return;
+  b.textContent = !state.audioReady ? 'تشغيل الصوت' : state.sound ? 'الصوت: شغال' : 'الصوت: مقفول';
+  b.dataset.state = !state.audioReady ? 'locked' : state.sound ? 'on' : 'muted';
+}
+
+/* ---- alert card: stays on screen until he opens or dismisses it ---- */
+function showAlertCard() {
+  const a = state.alert;
+  if (!a) return;
+  let el = $('#alertCard');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'alertCard';
+    el.className = 'alertcard';
+    document.body.appendChild(el);
+  }
+  const o = a.order;
+  el.innerHTML = `
+    <span class="alertcard__dot" aria-hidden="true"></span>
+    <div class="alertcard__txt">
+      <b>طلب جديد ${esc(o.id)}</b>
+      <span>${esc(o.customer?.name || '')} · ${money(o.total)}${a.more ? ` · وكمان ${a.more} طلب` : ''}</span>
+    </div>
+    ${state.audioReady ? '' : '<button class="btn btn--sm btn--brand" data-alert-sound>تشغيل الصوت</button>'}
+    <button class="btn btn--sm btn--ink" data-alert-open>افتح الطلب</button>
+    <button class="alertcard__x" data-alert-close aria-label="قفل الإشعار">×</button>`;
+  el.dataset.in = '1';
+  el.querySelector('[data-alert-open]').addEventListener('click', () => { openOrder(o.id); });
+  el.querySelector('[data-alert-close]').addEventListener('click', hideAlert);
+  const snd = el.querySelector('[data-alert-sound]');
+  if (snd) snd.addEventListener('click', enableAudio);
+}
+
+function hideAlert() {
+  state.alert = null;
+  const el = $('#alertCard');
+  if (el) el.dataset.in = '0';
+}
+
+function openOrder(id) {
+  state.tab = 'orders';
+  state.filter = 'all';
+  hideAlert();
+  state.flashId = id;
+  render();
+  requestAnimationFrame(() => {
+    document.querySelector(`.order[data-id="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  setTimeout(() => {
+    state.flashId = null;
+    if (state.tab === 'orders') render();
+  }, 3000);
+}
+
+function notifyOrder(o) {
+  playChime();
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const n = new Notification(`طلب جديد ${o.id}`, {
+      body: `${o.customer?.name || ''} · ${money(o.total)}`,
+      tag: `order-${o.id}`,
+      icon: './assets/img/icon-180.png',
+    });
+    n.onclick = () => { window.focus(); openOrder(o.id); n.close(); };
+  } catch { /* some browsers refuse notifications from a non-installed page */ }
+}
+
+function handleNewOrders(fresh) {
+  fresh.forEach(notifyOrder);
+  state.alert = { order: fresh[0], more: Math.max(0, fresh.length - 1) };
+  showAlertCard();
+}
+
 
 let toastTimer;
 function toast(msg) {
@@ -104,24 +233,21 @@ function renderShell() {
       render();
     })
   );
-  $('#soundBtn').addEventListener('click', () => {
-    state.sound = !state.sound;
-    $('#soundBtn').textContent = `تنبيه الصوت: ${state.sound ? 'شغال' : 'مقفول'}`;
-    if (state.sound) beep();
-  });
+  $('#soundBtn').addEventListener('click', toggleSound);
+  syncSoundBtn();
   $('#logoutBtn').addEventListener('click', async () => {
     await store.logout();
     location.reload();
   });
 
   store.subscribeOrders((orders) => {
-    const fresh = state.loaded && orders.some((o) => !state.seen.has(o.id));
+    const fresh = state.loaded ? orders.filter((o) => !state.seen.has(o.id)) : [];
     state.seen = new Set(orders.map((o) => o.id));
     state.orders = orders;
     state.loaded = true;
-    if (fresh) beep();
+    if (fresh.length) handleNewOrders(fresh);
     if (state.tab === 'orders') render();
-    else if (fresh) toast('طلب جديد وصل');
+    else if (fresh.length) toast('طلب جديد وصل');
   });
 
   loadMenu().then(render);
@@ -158,6 +284,27 @@ function startOfToday() {
   return d.getTime();
 }
 
+function notifyCard() {
+  const supported = 'Notification' in window;
+  const perm = supported ? Notification.permission : 'unsupported';
+  const permText = !supported ? 'مش مدعوم' : perm === 'granted' ? 'مسموح' : perm === 'denied' ? 'مرفوض من المتصفح' : 'مش مفعّل';
+  return `
+  <div class="card notify" id="notifyCard">
+    <div class="notify__head">
+      <b>إشعارات الطلبات</b>
+      <span>صوت قصير + كارت على الشاشة أول ما طلب جديد يوصل</span>
+    </div>
+    <div class="notify__acts">
+      ${!state.audioReady
+        ? '<button class="btn btn--brand btn--sm" data-audio-on>تشغيل الصوت</button>'
+        : `<button class="btn btn--sm" data-sound-toggle aria-pressed="${state.sound}">${state.sound ? 'الصوت شغال' : 'الصوت مقفول'}</button>`}
+      <button class="btn btn--sm" data-chime-test>جرّب الصوت</button>
+      <button class="btn btn--sm" data-notify-perm ${perm === 'granted' ? 'disabled' : ''}>إشعارات المتصفح: ${permText}</button>
+    </div>
+    <p class="notify__note">${!state.audioReady ? '<b>الصوت مقفول لحد ما تدوس «تشغيل الصوت» مرة واحدة</b> — المتصفح بيمنع أي صوت قبل كده. ' : ''}الإشعارات دي بتوصل على الجهاز ده بس وهو فاتح الصفحة، لأن الطلبات متخزنة على المتصفح.</p>
+  </div>`;
+}
+
 function ordersView() {
   const live = state.orders.filter((o) => ['new', 'preparing', 'delivering'].includes(o.status));
   const today = state.orders.filter((o) => (o.createdAt || 0) >= startOfToday() && o.status !== 'canceled');
@@ -177,6 +324,7 @@ function ordersView() {
     </div>
   </div>
   ${demoNote()}
+  ${notifyCard()}
   <dl class="kpis">
     <div class="kpi"><dt>طلبات شغالة</dt><dd>${live.length}</dd></div>
     <div class="kpi"><dt>مبيعات النهارده</dt><dd>${money(sales)}</dd></div>
@@ -196,7 +344,7 @@ function ordersView() {
 function orderCard(o) {
   const when = o.createdAt ? new Date(o.createdAt) : new Date();
   const mins = Math.max(0, Math.round((Date.now() - when.getTime()) / 60000));
-  return `<article class="card order" data-s="${esc(o.status)}">
+  return `<article class="card order${state.flashId === o.id ? ' is-flash' : ''}" data-s="${esc(o.status)}" data-id="${esc(o.id)}">
     <div class="order__hd">
       <span class="order__no">${esc(o.id)}</span>
       <span class="tag" data-s="${esc(o.status)}">${esc(statusLabel(o.status))}</span>
@@ -422,6 +570,21 @@ function settingsView() {
 
 function wire() {
   wireOffers();
+  const on = (sel, fn) => { const b = $(sel); if (b) b.addEventListener('click', fn); };
+  on('[data-audio-on]', enableAudio);
+  on('[data-sound-toggle]', toggleSound);
+  on('[data-chime-test]', () => { if (!state.audioReady) enableAudio(); else playChime({ force: true }); toast('ده صوت الإشعار'); });
+  on('[data-notify-perm]', async () => {
+    if (!('Notification' in window)) return toast('المتصفح ده مش بيدعم إشعارات النظام');
+    const p = await Notification.requestPermission();
+    if (p === 'granted') {
+      toast('إشعارات المتصفح اتفعّلت');
+      try { new Notification('رشة ملح', { body: 'الإشعارات شغالة على الجهاز ده.' }); } catch { /* ignore */ }
+    } else {
+      toast('المتصفح رفض الإشعارات — تقدر تسمحها من إعدادات الموقع');
+    }
+    render();
+  });
   $$('[data-filter]').forEach((b) => b.addEventListener('click', () => { state.filter = b.dataset.filter; render(); }));
   $$('[data-status]').forEach((b) =>
     b.addEventListener('click', async () => {
