@@ -86,6 +86,7 @@ function renderShell() {
       <nav class="side__nav">
         <button data-tab="orders">الطلبات</button>
         <button data-tab="menu">المنيو</button>
+        <button data-tab="offers">العروض</button>
         <button data-tab="settings">الإعدادات</button>
       </nav>
       <div class="side__foot">
@@ -140,6 +141,7 @@ function render() {
   const main = $('#main');
   if (state.tab === 'orders') main.innerHTML = ordersView();
   if (state.tab === 'menu') main.innerHTML = menuView();
+  if (state.tab === 'offers') main.innerHTML = offersView();
   if (state.tab === 'settings') main.innerHTML = settingsView();
   wire();
 }
@@ -240,9 +242,12 @@ function menuView() {
       ? list
           .map(
             (i) => `<div class="mrow">
-        <div>
-          <div class="mrow__name">${esc(i.name)}</div>
-          <div class="mrow__meta">${esc((categories.find((c) => c.id === i.cat) || {}).name || i.cat)} · ${i.sizes.map((s) => `${esc(s.label || '')} ${s.price}`).join(' / ')}</div>
+        <div class="mrow__main">
+          <span class="mrow__thumb">${i.photo ? `<img src="${esc(i.photo)}" alt="" loading="lazy">` : ''}</span>
+          <span>
+            <span class="mrow__name">${esc(i.name)}</span>
+            <span class="mrow__meta">${esc((categories.find((c) => c.id === i.cat) || {}).name || i.cat)} · ${i.sizes.map((s) => `${esc(s.label || '')} ${s.price}`).join(' / ')}${i.hidePrice ? ' · السعر مخفي' : ''}</span>
+          </span>
         </div>
         <div class="mrow__acts">
           <button class="switch" aria-pressed="${i.available !== false}" data-avail="${esc(i.id)}" aria-label="متاح"></button>
@@ -253,6 +258,125 @@ function menuView() {
           .join('')
       : '<div class="empty">مفيش نتائج.</div>'}
   </div>`;
+}
+
+
+/* ---------------- offers ---------------- */
+
+const offerScopeName = (o) => {
+  if (o.scope === 'all') return 'كل المنيو';
+  if (o.scope === 'cat') return (categories.find((c) => c.id === o.target) || {}).name || o.target;
+  const it = state.items.find((i) => i.id === o.target);
+  return it ? it.name : o.target;
+};
+
+const offerValueText = (o) => (o.kind === 'percent' ? `خصم ${o.value}%` : `سعر ${o.value} ج.م`);
+
+function offersView() {
+  const offers = state.settings.offers || [];
+  return `
+  <div class="top">
+    <div><h1>العروض</h1><div class="sub">${offers.length ? `${offers.length} عرض` : 'مفيش عروض شغالة دلوقتي'}</div></div>
+  </div>
+  ${demoNote()}
+  <form id="offerForm" class="card">
+    <div class="grid2">
+      <label class="field"><span>العرض على</span>
+        <select name="scope" id="ofScope">
+          <option value="item">صنف واحد</option>
+          <option value="cat">قسم كامل</option>
+          <option value="all">كل المنيو</option>
+        </select>
+      </label>
+      <label class="field" id="ofTargetWrap"><span>اختار</span>
+        <select name="target" id="ofTarget">
+          ${state.items.map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field"><span>نوع العرض</span>
+        <select name="kind" id="ofKind">
+          <option value="percent">نسبة خصم %</option>
+          <option value="price">سعر جديد</option>
+        </select>
+      </label>
+      <label class="field"><span>القيمة</span>
+        <input name="value" type="number" min="1" step="1" placeholder="20" required>
+      </label>
+      <label class="field"><span>ينتهي في (اختياري)</span>
+        <input name="endsAt" type="date">
+      </label>
+    </div>
+    <button class="btn btn--ink" type="submit">إضافة العرض</button>
+  </form>
+  <div class="card" style="padding:0;margin-top:16px">
+    ${offers.length
+      ? offers
+          .map(
+            (o) => `<div class="mrow">
+        <div class="mrow__main">
+          <span>
+            <span class="mrow__name">${esc(offerScopeName(o))}</span>
+            <span class="mrow__meta">${esc(offerValueText(o))}${o.endsAt ? ` · لحد ${esc(o.endsAt)}` : ' · مفتوح'}${new Date(`${o.endsAt}T23:59:59`) < new Date() && o.endsAt ? ' · منتهي' : ''}</span>
+          </span>
+        </div>
+        <div class="mrow__acts"><button class="btn btn--sm" data-deloffer="${esc(o.id)}">إلغاء</button></div>
+      </div>`
+          )
+          .join('')
+      : '<div class="empty">مفيش عروض. اعمل عرض من الفورم اللي فوق.</div>'}
+  </div>`;
+}
+
+function wireOffers() {
+  const scope = $('#ofScope');
+  const target = $('#ofTarget');
+  const wrap = $('#ofTargetWrap');
+  if (!scope) return;
+  const syncTargets = () => {
+    if (scope.value === 'all') {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = '';
+    const list = scope.value === 'cat'
+      ? categories.map((c) => ({ id: c.id, name: c.name }))
+      : state.items.map((i) => ({ id: i.id, name: i.name }));
+    target.innerHTML = list.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  };
+  scope.addEventListener('change', syncTargets);
+  syncTargets();
+
+  $('#offerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const value = Number(f.value.value);
+    if (!value || value <= 0) return toast('اكتب قيمة العرض');
+    if (f.kind.value === 'percent' && value >= 100) return toast('النسبة لازم تكون أقل من 100');
+    const next = {
+      id: `of-${Date.now()}`,
+      scope: f.scope.value,
+      target: f.scope.value === 'all' ? '' : f.target.value,
+      kind: f.kind.value,
+      value,
+      endsAt: f.endsAt.value || '',
+      createdAt: Date.now(),
+    };
+    const settings = { ...state.settings, offers: [...(state.settings.offers || []), next] };
+    await store.saveSettings(settings);
+    state.settings = await store.getSettings();
+    toast('العرض اتضاف');
+    render();
+  });
+
+  $$('[data-deloffer]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const settings = { ...state.settings, offers: (state.settings.offers || []).filter((o) => o.id !== b.dataset.deloffer) };
+      await store.saveSettings(settings);
+      state.settings = await store.getSettings();
+      toast('العرض اتلغى');
+      render();
+    })
+  );
 }
 
 function settingsView() {
@@ -297,6 +421,7 @@ function settingsView() {
 /* ---------------- interactions ---------------- */
 
 function wire() {
+  wireOffers();
   $$('[data-filter]').forEach((b) => b.addEventListener('click', () => { state.filter = b.dataset.filter; render(); }));
   $$('[data-status]').forEach((b) =>
     b.addEventListener('click', async () => {
@@ -386,7 +511,22 @@ function openEditor(id) {
         ${item.sizes.map((s) => `<div class="grid2" style="margin-bottom:8px"><input value="${esc(s.label || '')}" placeholder="الحجم" data-size-label><input type="number" min="0" value="${s.price}" data-size-price placeholder="السعر"></div>`).join('')}
       </div>
       <button type="button" class="btn btn--sm" id="addSize" style="margin-bottom:16px">+ حجم</button>
-      <label class="field"><span>لينك صورة (اختياري)</span><input name="photo" value="${esc(item.photo || '')}" dir="ltr" placeholder="https://…"></label>
+      <div class="field"><span>صورة الصنف</span>
+        <div class="phrow">
+          <span class="phprev" id="phPrev">${item.photo ? `<img src="${esc(item.photo)}" alt="">` : '<i>مفيش صورة</i>'}</span>
+          <div class="phact">
+            <label class="btn btn--sm phpick">ارفع صورة من التليفون<input type="file" id="phFile" accept="image/*" hidden></label>
+            <input name="photo" value="${esc(item.photo || '')}" dir="ltr" placeholder="أو حط لينك صورة">
+            <button type="button" class="btn btn--sm" id="phClear">شيل الصورة</button>
+          </div>
+        </div>
+      </div>
+      <label class="field"><span>السعر على الكارت</span>
+        <select name="priceMode">
+          <option value="show" ${!item.hidePrice ? 'selected' : ''}>يظهر</option>
+          <option value="hide" ${item.hidePrice ? 'selected' : ''}>مخفي — الكارت يقول «اسأل عن السعر»</option>
+        </select>
+      </label>
       <label class="field"><span>متاح للطلب</span><select name="available"><option value="1" ${item.available !== false ? 'selected' : ''}>متاح</option><option value="0" ${item.available === false ? 'selected' : ''}>خلص</option></select></label>
       <div class="modal__ft">
         <button class="btn btn--ink" type="submit">حفظ</button>
@@ -396,6 +536,35 @@ function openEditor(id) {
   </div>`;
   document.body.append(el);
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) closeEditor(); });
+  const setPhoto = (val) => {
+    const f = $('#itemForm');
+    f.photo.value = val;
+    $('#phPrev').innerHTML = val ? `<img src="${esc(val)}" alt="">` : '<i>مفيش صورة</i>';
+  };
+  $('#phFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 900;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      try {
+        setPhoto(c.toDataURL('image/jpeg', 0.82));
+        toast('الصورة اتظبطت — اضغط حفظ');
+      } catch (err) {
+        toast('مش عارف أقرا الصورة دي');
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('الملف مش صورة'); };
+    img.src = url;
+  });
+  $('#phClear').addEventListener('click', () => setPhoto(''));
   $('#addSize').addEventListener('click', () => {
     const row = document.createElement('div');
     row.className = 'grid2';
@@ -418,6 +587,7 @@ function openEditor(id) {
       cat: f.cat.value,
       sizes,
       photo: f.photo.value.trim(),
+      hidePrice: f.priceMode.value === 'hide',
       available: f.available.value === '1',
     };
     await store.saveItem(next);

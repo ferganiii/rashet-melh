@@ -18,7 +18,7 @@ export const TENANT = 'rashet-melh';
 export const FIREBASE_CONFIG = null;
 
 const KEY = {
-  menu: 'rm.menu.v2',
+  menu: 'rm.menu.v3',
   settings: 'rm.settings.v2',
   orders: 'rm.orders.v2',
   seq: 'rm.seq.v2',
@@ -59,6 +59,8 @@ export const DEFAULT_SETTINGS = {
     { id: 'crust', name: 'أطراف محشية جبنة', price: 25, cats: ['pizza'] },
     { id: 'pizza-cheese', name: 'جبنة موتزريلا زيادة', price: 20, cats: ['pizza', 'pasta-red', 'pasta-white'] },
   ],
+  // عروض: صنف أو قسم أو المنيو كله، بنسبة أو بسعر جديد، بتاريخ انتهاء اختياري
+  offers: [],
   // Demo-only admin credential. Real deployments use Firebase Auth instead.
   admin: { mode: 'demo', user: 'admin', passHash: '7c5f933b82c73e3a25b0d013619865ff8f0ca3b3b4ef6fae2f98ac9c1b247586' },
 };

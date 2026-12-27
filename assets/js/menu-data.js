@@ -100,7 +100,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma.jpg",
   "available": true
  },
  {
@@ -118,7 +118,7 @@ export const items = [
     "price": 150
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -136,7 +136,7 @@ export const items = [
     "price": 135
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-arabic.jpg",
   "available": true
  },
  {
@@ -150,7 +150,7 @@ export const items = [
     "price": 135
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma.jpg",
   "available": true
  },
  {
@@ -164,7 +164,7 @@ export const items = [
     "price": 130
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -178,7 +178,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-arabic.jpg",
   "available": true
  },
  {
@@ -192,7 +192,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma.jpg",
   "available": true
  },
  {
@@ -206,7 +206,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -220,7 +220,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-arabic.jpg",
   "available": true
  },
  {
@@ -234,7 +234,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -248,7 +248,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/meal-box.jpg",
   "available": true
  },
  {
@@ -262,7 +262,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -276,7 +276,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/burger.jpg",
   "available": true
  },
  {
@@ -290,7 +290,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -304,7 +304,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -318,7 +318,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/burger.jpg",
   "available": true
  },
  {
@@ -332,7 +332,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/meal-box.jpg",
   "available": true
  },
  {
@@ -346,7 +346,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -360,7 +360,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/burger.jpg",
   "available": true
  },
  {
@@ -374,7 +374,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -388,7 +388,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -402,7 +402,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -416,7 +416,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -430,7 +430,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -444,7 +444,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/burger.jpg",
   "available": true
  },
  {
@@ -458,7 +458,7 @@ export const items = [
     "price": 80
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/burger.jpg",
   "available": true
  },
  {
@@ -472,7 +472,7 @@ export const items = [
     "price": 30
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -486,7 +486,7 @@ export const items = [
     "price": 35
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fries-b.jpg",
   "available": true
  },
  {
@@ -500,7 +500,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mozzarella.jpg",
   "available": true
  },
  {
@@ -514,7 +514,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mozzarella.jpg",
   "available": true
  },
  {
@@ -528,7 +528,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -542,7 +542,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fries-b.jpg",
   "available": true
  },
  {
@@ -556,7 +556,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mozzarella.jpg",
   "available": true
  },
  {
@@ -570,7 +570,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -584,7 +584,7 @@ export const items = [
     "price": 65
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fries-b.jpg",
   "available": true
  },
  {
@@ -598,7 +598,7 @@ export const items = [
     "price": 410
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-rice.jpg",
   "available": true
  },
  {
@@ -612,7 +612,7 @@ export const items = [
     "price": 375
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -626,7 +626,7 @@ export const items = [
     "price": 350
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -640,7 +640,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -654,7 +654,7 @@ export const items = [
     "price": 210
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -668,7 +668,7 @@ export const items = [
     "price": 125
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -682,7 +682,7 @@ export const items = [
     "price": 140
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -696,7 +696,7 @@ export const items = [
     "price": 265
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/special.jpg",
   "available": true
  },
  {
@@ -710,7 +710,7 @@ export const items = [
     "price": 340
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -724,7 +724,7 @@ export const items = [
     "price": 405
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/special.jpg",
   "available": true
  },
  {
@@ -738,7 +738,7 @@ export const items = [
     "price": 545
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -752,7 +752,7 @@ export const items = [
     "price": 135
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -766,7 +766,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe-b.jpg",
   "available": true
  },
  {
@@ -780,7 +780,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -794,7 +794,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -808,7 +808,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -822,7 +822,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -836,7 +836,7 @@ export const items = [
     "price": 145
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -850,7 +850,7 @@ export const items = [
     "price": 125
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe-b.jpg",
   "available": true
  },
  {
@@ -864,7 +864,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/burger.jpg",
   "available": true
  },
  {
@@ -878,7 +878,7 @@ export const items = [
     "price": 175
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -892,7 +892,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe-b.jpg",
   "available": true
  },
  {
@@ -906,7 +906,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -920,7 +920,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -934,7 +934,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/burger.jpg",
   "available": true
  },
  {
@@ -948,7 +948,7 @@ export const items = [
     "price": 125
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -962,7 +962,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -976,7 +976,7 @@ export const items = [
     "price": 170
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe-b.jpg",
   "available": true
  },
  {
@@ -990,7 +990,7 @@ export const items = [
     "price": 105
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -1004,7 +1004,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe-b.jpg",
   "available": true
  },
  {
@@ -1018,7 +1018,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -1032,7 +1032,7 @@ export const items = [
     "price": 85
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe-b.jpg",
   "available": true
  },
  {
@@ -1046,7 +1046,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -1060,7 +1060,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe-b.jpg",
   "available": true
  },
  {
@@ -1074,7 +1074,7 @@ export const items = [
     "price": 85
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/crepe.jpg",
   "available": true
  },
  {
@@ -1088,7 +1088,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1102,7 +1102,7 @@ export const items = [
     "price": 210
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1116,7 +1116,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1130,7 +1130,7 @@ export const items = [
     "price": 210
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1144,7 +1144,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1158,7 +1158,7 @@ export const items = [
     "price": 210
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1172,7 +1172,7 @@ export const items = [
     "price": 185
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1186,7 +1186,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1200,7 +1200,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1214,7 +1214,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1228,7 +1228,7 @@ export const items = [
     "price": 190
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/meal-box.jpg",
   "available": true
  },
  {
@@ -1242,7 +1242,7 @@ export const items = [
     "price": 190
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1256,7 +1256,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1270,7 +1270,7 @@ export const items = [
     "price": 230
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -1284,7 +1284,7 @@ export const items = [
     "price": 215
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mix-rice.jpg",
   "available": true
  },
  {
@@ -1298,7 +1298,7 @@ export const items = [
     "price": 200
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1312,7 +1312,7 @@ export const items = [
     "price": 215
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mix-rice.jpg",
   "available": true
  },
  {
@@ -1326,7 +1326,7 @@ export const items = [
     "price": 200
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1340,7 +1340,7 @@ export const items = [
     "price": 255
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mix-rice.jpg",
   "available": true
  },
  {
@@ -1354,7 +1354,7 @@ export const items = [
     "price": 240
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1368,7 +1368,7 @@ export const items = [
     "price": 245
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mix-rice.jpg",
   "available": true
  },
  {
@@ -1382,7 +1382,7 @@ export const items = [
     "price": 230
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1396,7 +1396,7 @@ export const items = [
     "price": 205
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mix-rice.jpg",
   "available": true
  },
  {
@@ -1410,7 +1410,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1424,7 +1424,7 @@ export const items = [
     "price": 210
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mix-rice.jpg",
   "available": true
  },
  {
@@ -1438,7 +1438,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1452,7 +1452,7 @@ export const items = [
     "price": 65
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1466,7 +1466,7 @@ export const items = [
     "price": 75
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-b.jpg",
   "available": true
  },
  {
@@ -1480,7 +1480,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1494,7 +1494,7 @@ export const items = [
     "price": 110
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-b.jpg",
   "available": true
  },
  {
@@ -1508,7 +1508,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1522,7 +1522,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-b.jpg",
   "available": true
  },
  {
@@ -1536,7 +1536,7 @@ export const items = [
     "price": 120
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1550,7 +1550,7 @@ export const items = [
     "price": 155
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-b.jpg",
   "available": true
  },
  {
@@ -1564,7 +1564,7 @@ export const items = [
     "price": 140
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1578,7 +1578,7 @@ export const items = [
     "price": 130
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-b.jpg",
   "available": true
  },
  {
@@ -1592,7 +1592,7 @@ export const items = [
     "price": 105
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mixed-grill.jpg",
   "available": true
  },
  {
@@ -1606,7 +1606,7 @@ export const items = [
     "price": 40
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1620,7 +1620,7 @@ export const items = [
     "price": 115
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-white.jpg",
   "available": true
  },
  {
@@ -1634,7 +1634,7 @@ export const items = [
     "price": 135
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1648,7 +1648,7 @@ export const items = [
     "price": 185
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-white.jpg",
   "available": true
  },
  {
@@ -1662,7 +1662,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1676,7 +1676,7 @@ export const items = [
     "price": 135
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-white.jpg",
   "available": true
  },
  {
@@ -1690,7 +1690,7 @@ export const items = [
     "price": 145
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta.jpg",
   "available": true
  },
  {
@@ -1704,7 +1704,7 @@ export const items = [
     "price": 130
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pasta-white.jpg",
   "available": true
  },
  {
@@ -1718,7 +1718,7 @@ export const items = [
     "price": 155
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mozzarella.jpg",
   "available": true
  },
  {
@@ -1732,7 +1732,7 @@ export const items = [
     "price": 170
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mozzarella.jpg",
   "available": true
  },
  {
@@ -1746,7 +1746,7 @@ export const items = [
     "price": 170
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/mozzarella.jpg",
   "available": true
  },
  {
@@ -1760,7 +1760,7 @@ export const items = [
     "price": 155
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1774,7 +1774,7 @@ export const items = [
     "price": 155
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1788,7 +1788,7 @@ export const items = [
     "price": 155
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -1802,7 +1802,7 @@ export const items = [
     "price": 145
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-arabic.jpg",
   "available": true
  },
  {
@@ -1816,7 +1816,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -1830,7 +1830,7 @@ export const items = [
     "price": 205
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma.jpg",
   "available": true
  },
  {
@@ -1844,7 +1844,7 @@ export const items = [
     "price": 205
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-arabic.jpg",
   "available": true
  },
  {
@@ -1858,7 +1858,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -1872,7 +1872,7 @@ export const items = [
     "price": 270
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma.jpg",
   "available": true
  },
  {
@@ -1886,7 +1886,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/shawarma-arabic.jpg",
   "available": true
  },
  {
@@ -1904,7 +1904,7 @@ export const items = [
     "price": 140
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -1922,7 +1922,7 @@ export const items = [
     "price": 150
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -1940,7 +1940,7 @@ export const items = [
     "price": 155
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -1958,7 +1958,7 @@ export const items = [
     "price": 165
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -1976,7 +1976,7 @@ export const items = [
     "price": 170
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -1994,7 +1994,7 @@ export const items = [
     "price": 170
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2012,7 +2012,7 @@ export const items = [
     "price": 185
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2030,7 +2030,7 @@ export const items = [
     "price": 175
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2048,7 +2048,7 @@ export const items = [
     "price": 255
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2066,7 +2066,7 @@ export const items = [
     "price": 185
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2084,7 +2084,7 @@ export const items = [
     "price": 235
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2102,7 +2102,7 @@ export const items = [
     "price": 190
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2120,7 +2120,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2138,7 +2138,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2156,7 +2156,7 @@ export const items = [
     "price": 195
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2174,7 +2174,7 @@ export const items = [
     "price": 190
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/fried-chicken.jpg",
   "available": true
  },
  {
@@ -2192,7 +2192,7 @@ export const items = [
     "price": 190
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2210,7 +2210,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/chicken-grill.jpg",
   "available": true
  },
  {
@@ -2228,7 +2228,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2246,7 +2246,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2264,7 +2264,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2282,7 +2282,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2300,7 +2300,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2318,7 +2318,7 @@ export const items = [
     "price": 195
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2336,7 +2336,7 @@ export const items = [
     "price": 190
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  },
  {
@@ -2354,7 +2354,7 @@ export const items = [
     "price": 195
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza-2.jpg",
   "available": true
  },
  {
@@ -2372,7 +2372,7 @@ export const items = [
     "price": 195
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/pizza.jpg",
   "available": true
  }
 ];

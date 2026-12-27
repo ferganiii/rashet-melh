@@ -23,6 +23,7 @@ const state = {
   loading: true,
   menuCat: '',
   menuQuery: '',
+  menuLimit: 24,
 };
 
 /* ---------------- cart persistence ---------------- */
@@ -55,7 +56,7 @@ function extrasFor(item) {
 
 function unitPrice(item, sizeLabel, extraIds) {
   const size = item.sizes.find((s) => s.label === sizeLabel) || item.sizes[0];
-  const base = size ? size.price : 0;
+  const base = size ? sizePrice(item, size) : 0;
   const extras = (extraIds || []).reduce((t, id) => {
     const ex = extrasFor(item).find((x) => x.id === id);
     return t + (ex ? ex.price : 0);
@@ -165,25 +166,74 @@ const norm = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-function itemRow(item) {
+// ---------- العروض ----------
+// العرض بيشتغل على صنف بعينه أو على قسم كامل أو على كل المنيو،
+// وينتهي لوحده في تاريخ معيّن (اختياري).
+function activeOffers() {
+  const now = Date.now();
+  return (state.settings?.offers || []).filter((o) => {
+    if (!o || o.value === undefined || o.value === null || o.value === '') return false;
+    if (!o.endsAt) return true;
+    const end = new Date(`${o.endsAt}T23:59:59`).getTime();
+    return Number.isFinite(end) ? end >= now : true;
+  });
+}
+
+function offerFor(item) {
+  const list = activeOffers();
+  return (
+    list.find((o) => o.scope === 'item' && o.target === item.id) ||
+    list.find((o) => o.scope === 'cat' && o.target === item.cat) ||
+    list.find((o) => o.scope === 'all') ||
+    null
+  );
+}
+
+// سعر الحجم بعد العرض: النسبة بتتطبق على كل الأحجام،
+// والسعر الجديد بيتحسب على أرخص حجم في الصنف.
+function sizePrice(item, size) {
+  const o = offerFor(item);
+  if (!o) return size.price;
+  if (o.kind === 'percent') return Math.max(0, Math.round(size.price * (1 - Number(o.value) / 100)));
+  const base = Math.min(...item.sizes.map((x) => x.price));
+  return size.price === base ? Math.max(0, Math.round(Number(o.value))) : size.price;
+}
+
+const catName = (id) => (categories.find((c) => c.id === id) || {}).name || id;
+
+function offerBadge(o) {
+  if (!o) return '';
+  return o.kind === 'percent' ? `خصم ${Number(o.value)}%` : 'عرض';
+}
+
+function cardHTML(item) {
+  const soldOut = item.available === false;
+  const o = offerFor(item);
   const multi = item.sizes.length > 1;
-  const sizeLine = multi
-    ? `<span class="item__sizes">${item.sizes
-        .map((s) => `<span class="item__size">${esc(s.label || '')} <b>${s.price}</b></span>`)
-        .join('')}</span>`
-    : '';
-  const price = multi ? '' : `<span class="item__price">${item.sizes[0] ? item.sizes[0].price : '—'} <small>ج.م</small></span>`;
-  const off = item.available === false;
-  return `<button class="item" data-item="${esc(item.id)}" ${off ? 'data-off="1"' : ''} aria-label="${esc(item.name)}">
-    ${item.photo ? `<span class="item__ph"><img src="${esc(item.photo)}" alt="" loading="lazy"></span>` : ''}
-    <span class="item__body">
-      <span class="item__name">${esc(item.name)}</span>
-      ${item.desc ? `<span class="item__desc">${esc(item.desc)}</span>` : ''}
-      ${sizeLine}
+  const cheapest = item.sizes.reduce((a, b) => (a.price <= b.price ? a : b), item.sizes[0]);
+  const base = cheapest.price;
+  const baseAfter = sizePrice(item, cheapest);
+
+  let priceHTML;
+  if (item.hidePrice) {
+    priceHTML = `<span class="card__ask">اسأل عن السعر</span>`;
+  } else if (o && baseAfter !== base) {
+    priceHTML = `<span class="card__price"><s>${base}</s> <b>${baseAfter}</b> <small>ج.م</small></span>`;
+  } else {
+    priceHTML = `<span class="card__price">${multi ? '<i>من</i> ' : ''}<b>${base}</b> <small>ج.م</small></span>`;
+  }
+
+  return `<button class="card${soldOut ? ' card--off' : ''}" data-item="${esc(item.id)}" aria-label="${esc(item.name)}">
+    <span class="card__ph">
+      ${item.photo ? `<img src="${esc(item.photo)}" alt="" loading="lazy" decoding="async">` : '<span class="card__noph" aria-hidden="true"></span>'}
+      ${o && !soldOut ? `<span class="card__badge">${esc(offerBadge(o))}</span>` : ''}
+      ${soldOut ? '<span class="card__sold">خلص</span>' : ''}
     </span>
-    <span class="item__end">
-      ${price}
-      ${off ? '<span class="item__off">خلص</span>' : '<span class="item__add" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span>'}
+    <span class="card__body">
+      <span class="card__name">${esc(item.name)}</span>
+      <span class="card__cat">${esc(catName(item.cat))}</span>
+      ${priceHTML}
+      <span class="card__cta">${soldOut ? 'خلص دلوقتي' : 'اطلب'}</span>
     </span>
   </button>`;
 }
@@ -218,35 +268,23 @@ function renderMenu() {
     chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }
 
-  const groups = cats
-    .filter((c) => !active || c.id === active)
-    .map((c) => ({
-      cat: c,
-      items: state.items.filter((x) => x.cat === c.id && (!q || norm(`${x.name} ${x.desc || ''}`).includes(q))),
-    }))
-    .filter((g) => g.items.length);
+  const matches = state.items.filter(
+    (x) => (!active || x.cat === active) && (!q || norm(`${x.name} ${x.desc || ''}`).includes(q))
+  );
 
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
   const count = $('#menuCount');
-  if (count) count.textContent = q ? `${total} نتيجة` : `${total} صنف`;
+  if (count) count.textContent = q ? `${matches.length} نتيجة` : `${matches.length} صنف`;
 
-  if (!groups.length) {
+  if (!matches.length) {
     body.innerHTML = `<div class="empty"><p>مفيش صنف بالاسم ده. جرّب كلمة تانية أو امسح البحث.</p></div>`;
     return;
   }
 
-  body.innerHTML = groups
-    .map(
-      ({ cat, items }, i) => `<section class="cat" id="cat-${esc(cat.id)}" data-cat="${esc(cat.id)}">
-        <header class="cat__hd">
-          <span class="cat__no">${String(i + 1).padStart(2, '0')}</span>
-          <h2 class="cat__name">${esc(cat.name)}</h2>
-          <span class="cat__n">${items.length} صنف</span>
-        </header>
-        <div class="items">${items.map(itemRow).join('')}</div>
-      </section>`
-    )
-    .join('');
+  const shown = matches.slice(0, state.menuLimit);
+  const left = matches.length - shown.length;
+  body.innerHTML =
+    `<div class="cards">${shown.map(cardHTML).join('')}</div>` +
+    (left > 0 ? `<div class="more"><button type="button" class="btn-more" data-more>عرض المزيد (${left} صنف)</button></div>` : '');
 }
 
 /* ---------------- rendering: cart ---------------- */
@@ -417,7 +455,7 @@ function renderSheet() {
             (sz) => `<button class="opt" data-size="${esc(sz.label)}" aria-pressed="${s.size === sz.label}">
           <span class="opt__mark"><svg class="ic"><use href="#i-check"/></svg></span>
           <span class="opt__name">${esc(sz.label || 'عادي')}</span>
-          <span class="opt__price">${money(sz.price)}</span>
+          <span class="opt__price">${money(sizePrice(item, sz))}${sizePrice(item, sz) !== sz.price ? ' <em class="opt__was">عرض</em>' : ''}</span>
         </button>`
           )
           .join('')}
@@ -771,6 +809,12 @@ document.addEventListener('click', (e) => {
   if (t.dataset.item) return openSheet(t.dataset.item);
   if (t.hasAttribute('data-chip')) {
     state.menuCat = t.dataset.cat || '';
+    state.menuLimit = 24;
+    renderMenu();
+    return;
+  }
+  if (t.hasAttribute('data-more')) {
+    state.menuLimit += 24;
     renderMenu();
     return;
   }
@@ -815,6 +859,7 @@ document.addEventListener('input', (e) => {
   if (e.target.matches('[data-sheet-note]') && state.sheet) state.sheet.note = e.target.value;
   if (e.target.id === 'menuSearch') {
     state.menuQuery = e.target.value;
+    state.menuLimit = 24;
     const x = $('#searchClear');
     if (x) x.hidden = !e.target.value;
     renderMenu();
