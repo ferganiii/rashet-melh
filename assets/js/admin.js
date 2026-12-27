@@ -1,0 +1,449 @@
+/* لوحة التحكم — orders, menu and settings for one restaurant. */
+
+import { categories } from './menu-data.js';
+import { store, ORDER_STATUS, statusLabel } from './store.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => `${new Intl.NumberFormat('en-EG', { maximumFractionDigits: 0 }).format(Math.round(n || 0))} ج.م`;
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+const state = { settings: null, items: [], orders: [], tab: 'orders', filter: 'live', q: '', editing: null, sound: false, seen: new Set(), loaded: false };
+
+let audioCtx = null;
+function beep() {
+  if (!state.sound) return;
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.frequency.value = 880; g.gain.value = 0.05;
+  o.start(); o.stop(audioCtx.currentTime + 0.22);
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.dataset.in = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.dataset.in = '0'), 2400);
+}
+
+/* ---------------- login ---------------- */
+
+function renderLogin(err = '') {
+  $('#root').innerHTML = `
+  <div class="login">
+    <div class="login__box">
+      <div class="login__brand">
+        <svg class="login__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>
+        <span>رشة ملح</span>
+      </div>
+      <h1>دخول لوحة التحكم</h1>
+      <p>الطلبات والمنيو هنا. مفيش أي طريقة للدخول غير بحساب الأدمن.</p>
+      <form id="loginForm">
+        <label><span>${store.demo ? 'اسم المستخدم' : 'الإيميل'}</span>
+          <input name="user" autocomplete="username" ${store.demo ? '' : 'type="email"'} required>
+        </label>
+        <label><span>كلمة السر</span>
+          <input name="pass" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="login__err" id="loginErr">${esc(err)}</p>
+        <button class="btn btn--ink" type="submit">دخول</button>
+      </form>
+      ${store.demo ? '<p class="login__note">نسخة تجريبية: المستخدم <b>admin</b> وكلمة السر <b>rashet2026</b>. تتغيّر من تبويب الإعدادات، وبتتحوّل لحساب Firebase لما نوصّل الباك إند.</p>' : ''}
+    </div>
+  </div>`;
+
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const btn = f.querySelector('button');
+    btn.disabled = true;
+    btn.textContent = 'بندخل…';
+    try {
+      const ok = await store.login(f.user.value, f.pass.value);
+      if (!ok) throw new Error('bad');
+      renderShell();
+    } catch {
+      renderLogin('الاسم أو كلمة السر غلط.');
+    }
+  });
+}
+
+/* ---------------- shell ---------------- */
+
+function renderShell() {
+  $('#root').innerHTML = `
+  <div class="shell">
+    <aside class="side">
+      <div class="side__brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>
+        <b>رشة ملح</b>
+      </div>
+      <nav class="side__nav">
+        <button data-tab="orders">الطلبات</button>
+        <button data-tab="menu">المنيو</button>
+        <button data-tab="settings">الإعدادات</button>
+      </nav>
+      <div class="side__foot">
+        <button id="soundBtn">تنبيه الصوت: مقفول</button>
+        <button id="logoutBtn"><svg class="ic"><use href="#i-out"/></svg> خروج</button>
+      </div>
+    </aside>
+    <section class="main" id="main"></section>
+  </div>`;
+
+  $$('[data-tab]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.tab = b.dataset.tab;
+      state.editing = null;
+      render();
+    })
+  );
+  $('#soundBtn').addEventListener('click', () => {
+    state.sound = !state.sound;
+    $('#soundBtn').textContent = `تنبيه الصوت: ${state.sound ? 'شغال' : 'مقفول'}`;
+    if (state.sound) beep();
+  });
+  $('#logoutBtn').addEventListener('click', async () => {
+    await store.logout();
+    location.reload();
+  });
+
+  store.subscribeOrders((orders) => {
+    const fresh = state.loaded && orders.some((o) => !state.seen.has(o.id));
+    state.seen = new Set(orders.map((o) => o.id));
+    state.orders = orders;
+    state.loaded = true;
+    if (fresh) beep();
+    if (state.tab === 'orders') render();
+    else if (fresh) toast('طلب جديد وصل');
+  });
+
+  loadMenu().then(render);
+}
+
+async function loadMenu() {
+  const [settings, items] = await Promise.all([store.getSettings(), store.getMenu()]);
+  state.settings = settings;
+  state.items = items;
+}
+
+/* ---------------- render ---------------- */
+
+function render() {
+  if (!state.settings) return;
+  $$('[data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === state.tab ? 'true' : 'false'));
+  const main = $('#main');
+  if (state.tab === 'orders') main.innerHTML = ordersView();
+  if (state.tab === 'menu') main.innerHTML = menuView();
+  if (state.tab === 'settings') main.innerHTML = settingsView();
+  wire();
+}
+
+function demoNote() {
+  return store.demo
+    ? `<div class="demo-note"><span>وضع تجريبي</span><div>الطلبات والمنيو محفوظين على المتصفح ده بس، ومش بيوصلوا لأي مكان تاني. لما نوصّل Firebase (مفتاح واحد في <code>store.js</code>) هيبقى كل حاجة على السيرفر.</div></div>`
+    : '';
+}
+
+function startOfToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function ordersView() {
+  const live = state.orders.filter((o) => ['new', 'preparing', 'delivering'].includes(o.status));
+  const today = state.orders.filter((o) => (o.createdAt || 0) >= startOfToday() && o.status !== 'canceled');
+  const sales = today.reduce((t, o) => t + (o.total || 0), 0);
+  const avg = today.length ? Math.round(sales / today.length) : 0;
+
+  const list = state.orders.filter((o) => (state.filter === 'live' ? ['new', 'preparing', 'delivering'].includes(o.status) : state.filter === 'all' ? true : o.status === state.filter));
+
+  return `
+  <div class="top">
+    <div>
+      <h1>الطلبات</h1>
+      <div class="sub">${state.orders.length} طلب في السجل · آخر تحديث ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</div>
+    </div>
+    <div class="top__right">
+      <a class="btn btn--sm" href="./" target="_blank" rel="noopener">فتح الموقع</a>
+    </div>
+  </div>
+  ${demoNote()}
+  <dl class="kpis">
+    <div class="kpi"><dt>طلبات شغالة</dt><dd>${live.length}</dd></div>
+    <div class="kpi"><dt>مبيعات النهارده</dt><dd>${money(sales)}</dd></div>
+    <div class="kpi"><dt>طلبات النهارده</dt><dd>${today.length}</dd></div>
+    <div class="kpi"><dt>متوسط الطلب</dt><dd>${money(avg)}</dd></div>
+  </dl>
+  <div class="toolbar">
+    ${[['live', 'الشغالة'], ['new', 'جديد'], ['preparing', 'بيتحضّر'], ['delivering', 'في الطريق'], ['delivered', 'اتسلّم'], ['all', 'الكل']]
+      .map(([k, l]) => `<button class="btn btn--sm" data-filter="${k}" ${state.filter === k ? 'style="background:var(--ink);color:var(--paper);border-color:var(--ink)"' : ''}>${l}</button>`)
+      .join('')}
+  </div>
+  <div class="board">
+    ${list.length ? list.map(orderCard).join('') : '<div class="card empty">مفيش طلبات في القسم ده دلوقتي.</div>'}
+  </div>`;
+}
+
+function orderCard(o) {
+  const when = o.createdAt ? new Date(o.createdAt) : new Date();
+  const mins = Math.max(0, Math.round((Date.now() - when.getTime()) / 60000));
+  return `<article class="card order" data-s="${esc(o.status)}">
+    <div class="order__hd">
+      <span class="order__no">${esc(o.id)}</span>
+      <span class="tag" data-s="${esc(o.status)}">${esc(statusLabel(o.status))}</span>
+      <span class="order__time">${when.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · قبل ${mins} د</span>
+      <span class="order__total">${money(o.total)}</span>
+    </div>
+    <div>
+      <div class="order__who">${esc(o.customer?.name || '')} · <span dir="ltr">${esc(o.customer?.phone || '')}</span></div>
+      <div class="order__addr">${esc(o.customer?.address || '')}</div>
+    </div>
+    <div class="order__lines">
+      ${(o.lines || []).map((l) => `<span><b>${l.qty}×</b> ${esc(l.name)}${l.size ? ` (${esc(l.size)})` : ''}${l.extras?.length ? ` + ${esc(l.extras.map((e) => e.name).join('، '))}` : ''} — ${money(l.unit * l.qty)}</span>`).join('')}
+    </div>
+    ${o.note ? `<div class="order__note">ملاحظات: ${esc(o.note)}</div>` : ''}
+    <div class="order__acts">
+      ${ORDER_STATUS.filter((s) => s.id !== o.status)
+        .map((s) => `<button data-status="${s.id}" data-order="${esc(o.id)}">${s.label}</button>`)
+        .join('')}
+      <a href="tel:${esc(o.customer?.phone || '')}"><svg class="ic"><use href="#i-phone"/></svg> اتصال</a>
+      <a href="https://wa.me/2${esc(String(o.customer?.phone || '').replace(/^0/, ''))}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> واتساب</a>
+    </div>
+  </article>`;
+}
+
+function menuView() {
+  const q = state.q.trim();
+  const list = state.items
+    .filter((i) => !q || i.name.includes(q) || (i.desc || '').includes(q))
+    .sort((a, b) => a.cat.localeCompare(b.cat));
+  return `
+  <div class="top">
+    <div><h1>المنيو</h1><div class="sub">${state.items.length} صنف · ${state.items.filter((i) => i.available !== false).length} متاح</div></div>
+    <div class="top__right"><button class="btn btn--ink" data-new>صنف جديد</button></div>
+  </div>
+  ${demoNote()}
+  <div class="toolbar">
+    <label class="search"><svg class="ic"><use href="#i-search"/></svg>
+      <input id="q" placeholder="دور على صنف" value="${esc(state.q)}">
+    </label>
+  </div>
+  <div class="card" style="padding:0">
+    ${list.length
+      ? list
+          .map(
+            (i) => `<div class="mrow">
+        <div>
+          <div class="mrow__name">${esc(i.name)}</div>
+          <div class="mrow__meta">${esc((categories.find((c) => c.id === i.cat) || {}).name || i.cat)} · ${i.sizes.map((s) => `${esc(s.label || '')} ${s.price}`).join(' / ')}</div>
+        </div>
+        <div class="mrow__acts">
+          <button class="switch" aria-pressed="${i.available !== false}" data-avail="${esc(i.id)}" aria-label="متاح"></button>
+          <button class="btn btn--sm" data-edit="${esc(i.id)}">تعديل</button>
+        </div>
+      </div>`
+          )
+          .join('')
+      : '<div class="empty">مفيش نتائج.</div>'}
+  </div>`;
+}
+
+function settingsView() {
+  const s = state.settings;
+  return `
+  <div class="top"><div><h1>الإعدادات</h1><div class="sub">بتنزل على الموقع فورًا بعد الحفظ</div></div></div>
+  ${demoNote()}
+  <form id="settingsForm" class="card">
+    <div class="grid2">
+      <label class="field"><span>سعر التوصيل (ج.م)</span><input name="deliveryFee" type="number" min="0" value="${s.deliveryFee}"></label>
+      <label class="field"><span>أقل قيمة للطلب (ج.م)</span><input name="minOrder" type="number" min="0" value="${s.minOrder}"></label>
+      <label class="field"><span>توصيل مجاني فوق (0 = مقفول)</span><input name="freeDeliveryOver" type="number" min="0" value="${s.freeDeliveryOver}"></label>
+      <label class="field"><span>مدة التحضير المتوقعة (دقيقة)</span><input name="prepMinutes" type="number" min="5" value="${s.prepMinutes}"></label>
+      <label class="field"><span>تليفون المطعم</span><input name="phone" value="${esc(s.phone)}" dir="ltr"></label>
+      <label class="field"><span>واتساب (بكود الدولة)</span><input name="whatsapp" value="${esc(s.whatsapp)}" dir="ltr"></label>
+    </div>
+    <label class="field"><span>العنوان</span><input name="address" value="${esc(s.address)}"></label>
+    <label class="field"><span>سطر تعريفي على الموقع</span><input name="tagline" value="${esc(s.tagline)}"></label>
+    <label class="field"><span>حالة الطلبات</span>
+      <select name="acceptOrders">
+        <option value="1" ${s.acceptOrders ? 'selected' : ''}>مفتوحة</option>
+        <option value="0" ${!s.acceptOrders ? 'selected' : ''}>مقفولة مؤقتًا (الموقع هيقول للزوار)</option>
+      </select>
+    </label>
+    <p class="sub" style="margin:22px 0 8px;font-size:12px;letter-spacing:.08em;color:var(--muted)">مواعيد العمل</p>
+    <div class="card" style="padding:8px 14px;margin-bottom:18px">
+      ${DAYS.map((d, i) => {
+        const h = s.hours.find((x) => x.day === i) || { open: '11:00', close: '02:00', closed: false };
+        return `<div class="mrow" style="grid-template-columns:1fr auto auto auto;gap:10px">
+          <span class="mrow__name" style="font-size:13px">${d}</span>
+          <input type="time" value="${h.open}" data-hour="open" data-day="${i}" ${h.closed ? 'disabled' : ''} style="height:34px;border:1px solid var(--line);border-radius:3px;padding:0 8px">
+          <input type="time" value="${h.close}" data-hour="close" data-day="${i}" ${h.closed ? 'disabled' : ''} style="height:34px;border:1px solid var(--line);border-radius:3px;padding:0 8px">
+          <button type="button" class="switch" aria-pressed="${!h.closed}" data-day="${i}" data-closed aria-label="مفتوح"></button>
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="btn btn--ink" type="submit">حفظ الإعدادات</button>
+  </form>
+  ${store.demo ? '<div class="card" style="margin-top:18px"><p style="font-size:13px;color:var(--muted);margin:0 0 10px">إعادة ضبط النسخة التجريبية: بتمسح الطلبات والتعديلات المحلية وترجّع المنيو الأصلي.</p><button class="btn btn--sm" id="resetBtn">إعادة ضبط</button></div>' : ''}`;
+}
+
+/* ---------------- interactions ---------------- */
+
+function wire() {
+  $$('[data-filter]').forEach((b) => b.addEventListener('click', () => { state.filter = b.dataset.filter; render(); }));
+  $$('[data-status]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      await store.updateOrderStatus(b.dataset.order, b.dataset.status);
+      toast('اتحدّثت حالة الطلب');
+      if (store.demo) state.orders = await store.getOrders();
+      render();
+    })
+  );
+  $$('[data-avail]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const item = state.items.find((i) => i.id === b.dataset.avail);
+      if (!item) return;
+      item.available = item.available === false;
+      await store.saveItem(item);
+      toast(item.available ? 'الصنف رجع متاح' : 'الصنف اتعلّم خلص');
+      render();
+    })
+  );
+  $$('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(b.dataset.edit)));
+  $('[data-new]')?.addEventListener('click', () => openEditor(null));
+  $('#q')?.addEventListener('input', (e) => {
+    state.q = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const el = $('#q');
+    el.focus();
+    el.setSelectionRange(pos, pos);
+  });
+  $('#resetBtn')?.addEventListener('click', () => { if (confirm('نمسح كل حاجة ونرجّع النسخة الأصلية؟')) store.resetDemo(); });
+  $('#settingsForm')?.addEventListener('submit', saveSettings);
+  $$('[data-closed]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const day = Number(b.dataset.day);
+      const h = state.settings.hours.find((x) => x.day === day);
+      h.closed = !h.closed;
+      b.setAttribute('aria-pressed', String(!h.closed));
+      b.closest('.mrow').querySelectorAll('input[type="time"]').forEach((inp) => (inp.disabled = h.closed));
+    })
+  );
+  $$('[data-hour]').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      const h = state.settings.hours.find((x) => x.day === Number(inp.dataset.day));
+      h[inp.dataset.hour] = inp.value;
+    })
+  );
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  const f = e.target;
+  const next = {
+    ...state.settings,
+    deliveryFee: Number(f.deliveryFee.value) || 0,
+    minOrder: Number(f.minOrder.value) || 0,
+    freeDeliveryOver: Number(f.freeDeliveryOver.value) || 0,
+    prepMinutes: Number(f.prepMinutes.value) || 30,
+    phone: f.phone.value.trim(),
+    whatsapp: f.whatsapp.value.replace(/\D/g, ''),
+    address: f.address.value.trim(),
+    tagline: f.tagline.value.trim(),
+    acceptOrders: f.acceptOrders.value === '1',
+  };
+  await store.saveSettings(next);
+  state.settings = next;
+  toast('اتحفظت الإعدادات');
+  render();
+}
+
+/* ---------------- item editor ---------------- */
+
+function openEditor(id) {
+  const item = id ? state.items.find((i) => i.id === id) : { id: '', name: '', desc: '', cat: categories[0].id, sizes: [{ label: '', price: 0 }], photo: '', available: true };
+  state.editing = JSON.parse(JSON.stringify(item));
+  const el = document.createElement('div');
+  el.className = 'modal';
+  el.id = 'modal';
+  el.innerHTML = `
+  <div class="modal__box" role="dialog" aria-modal="true" aria-label="تعديل صنف">
+    <div class="modal__hd"><h2>${id ? 'تعديل صنف' : 'صنف جديد'}</h2><button data-close aria-label="إغلاق"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <form id="itemForm">
+      <label class="field"><span>الاسم</span><input name="name" value="${esc(item.name)}" required></label>
+      <label class="field"><span>الوصف</span><textarea name="desc">${esc(item.desc || '')}</textarea></label>
+      <label class="field"><span>القسم</span><select name="cat">${categories.map((c) => `<option value="${c.id}" ${c.id === item.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <p class="sub" style="font-size:11px;letter-spacing:.08em;color:var(--muted);margin:0 0 8px">الأسعار — سيب الحجم فاضي لو الصنف بحجم واحد</p>
+      <div id="sizeRows">
+        ${item.sizes.map((s) => `<div class="grid2" style="margin-bottom:8px"><input value="${esc(s.label || '')}" placeholder="الحجم" data-size-label><input type="number" min="0" value="${s.price}" data-size-price placeholder="السعر"></div>`).join('')}
+      </div>
+      <button type="button" class="btn btn--sm" id="addSize" style="margin-bottom:16px">+ حجم</button>
+      <label class="field"><span>لينك صورة (اختياري)</span><input name="photo" value="${esc(item.photo || '')}" dir="ltr" placeholder="https://…"></label>
+      <label class="field"><span>متاح للطلب</span><select name="available"><option value="1" ${item.available !== false ? 'selected' : ''}>متاح</option><option value="0" ${item.available === false ? 'selected' : ''}>خلص</option></select></label>
+      <div class="modal__ft">
+        <button class="btn btn--ink" type="submit">حفظ</button>
+        ${id ? '<button class="btn" type="button" id="delItem">حذف</button>' : ''}
+      </div>
+    </form>
+  </div>`;
+  document.body.append(el);
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) closeEditor(); });
+  $('#addSize').addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'grid2';
+    row.style.marginBottom = '8px';
+    row.innerHTML = '<input placeholder="الحجم" data-size-label><input type="number" min="0" placeholder="السعر" data-size-price>';
+    $('#sizeRows').append(row);
+  });
+  $('#itemForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const sizes = [...$('#sizeRows').children]
+      .map((row) => ({ label: row.querySelector('[data-size-label]').value.trim(), price: Number(row.querySelector('[data-size-price]').value) || 0 }))
+      .filter((s) => s.price > 0);
+    if (!sizes.length) return toast('لازم سعر واحد على الأقل');
+    const next = {
+      ...state.editing,
+      id: state.editing.id || `item-${Date.now()}`,
+      name: f.name.value.trim(),
+      desc: f.desc.value.trim(),
+      cat: f.cat.value,
+      sizes,
+      photo: f.photo.value.trim(),
+      available: f.available.value === '1',
+    };
+    await store.saveItem(next);
+    state.items = await store.getMenu();
+    closeEditor();
+    toast('اتحفظ الصنف');
+    render();
+  });
+  $('#delItem')?.addEventListener('click', async () => {
+    if (!confirm('نمسح الصنف من المنيو؟')) return;
+    await store.deleteItem(state.editing.id);
+    state.items = await store.getMenu();
+    closeEditor();
+    toast('اتمسح');
+    render();
+  });
+}
+
+function closeEditor() {
+  $('#modal')?.remove();
+  state.editing = null;
+}
+
+/* ---------------- boot ---------------- */
+
+(async function boot() {
+  if (!store.isAuthed()) return renderLogin();
+  renderShell();
+})();

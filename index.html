@@ -3,135 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>رشة ملح | اطلب أونلاين</title>
-<meta name="claude:search" content="موقع طلبات لمطعم: منيو بالأقسام وسلة وتأكيد طلب. فيه لوحة تحكم لمتابعة الطلبات وتعديل الأصناف والأسعار والصور.">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#ffcf4d;--card:#fff;--ink:#1c1410;--red:#d5120c;--line:#eadfc8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#241a08;--card:#33270f;--ink:#fff3d6;--red:#ff6a55;--line:#57451f}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#241a08;--card:#33270f;--ink:#fff3d6;--red:#ff6a55;--line:#57451f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif}
-main{max-width:680px;margin:auto;padding:12px 12px 90px}h1{margin:0;color:var(--red);font-weight:900;font-size:2.4rem}h2{color:var(--red);margin:4px 0}
-.box{background:var(--card);border:2px solid var(--red);border-radius:14px;padding:10px 12px;margin:12px 0}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.row .n{flex:1;min-width:140px}small{display:block;opacity:.75}
-img{width:72px;height:72px;object-fit:cover;border-radius:10px}
-button,select,input,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px}
-input,textarea,select{width:100%;margin:3px 0}button{cursor:pointer;font-weight:700}button.go{background:var(--red);border-color:var(--red);color:var(--card)}
-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0}nav button{white-space:nowrap}
-#bar{position:fixed;bottom:0;left:0;right:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);text-align:center}
-</style>
+<title>رشة ملح · اطلب أونلاين — دمنهور</title>
+<meta name="description" content="رشة ملح، مطبخ سوري في دمنهور. شاورما على الفحم، فراخ مشوية، كريب وبيتزا. اطلب من الموقع وطلبك يوصل للمطبخ على طول.">
+<meta name="theme-color" content="#14100e">
+<link rel="canonical" href="https://ferganiii.github.io/rashet-melh/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="رشة ملح">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="رشة ملح · اطلب أونلاين">
+<meta property="og:description" content="شاورما على الفحم، فراخ مشوية، كريب وبيتزا — من دمنهور لباب البيت.">
+<meta property="og:image" content="https://ferganiii.github.io/rashet-melh/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ferganiii.github.io/rashet-melh/">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<link rel="preload" href="assets/fonts/rm-naskh-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/rm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<main id="app"></main>
-<div id="bar"></div>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
-<script>
-// حط هنا بيانات مشروع Firebase. طول ما هي null الموقع شغال كتجربة على الجهاز بس.
-const FIREBASE_CONFIG=null;
+<a class="skip" href="#menu">تخطي إلى المنيو</a>
 
-const SEED=[
-['سندوتشات الشاورما','M/L/XL','شاورما فراخ|95/105/110;شاورما لحم|-/130/150;شاورما ميكس|-/125/135'],
-['سندوتشات الشاورما','','سندوتش رشة ملح|135;صاروخ شاورما فراخ|130;صاروخ شاورما لحم|160;شاورما فراخ كايزر|80;شاورما لحم كايزر|100;شاورما ميكس كايزر|100'],
-['سندوتشات','','بانيه|100;فاهيتا|100;مكسيكي|100;فرانشيسكو|100;زنجر|100;شيش طاووق|100;برجر لحم|80;سجق|80;كبدة فراخ|80;برجر فراخ|80;كبدة اسكندراني|80;جبنة مقلية|50;اسكالوب بانيه|100;كفتة لحم على فحم|100;كرسبي|100;برجر فراخ كايزر|80;برجر لحم كايزر|80'],
-['ركن الغربي','','بطاطس XL|30;بطاطس سوبر XL|35;بطاطس موتزريلا|50;بطاطس بصوص الشيدر|50;بطاطس كلوسلو|50;بطاطس باربيكيو|50;بطاطس رانش|50;بطاطس دبس رمان|50;بطاطس شاورما|65'],
-['فراخ مشوية','','فرخة مشوية مع رز|410|عيش، رز، بطاطس، تومية، مخلل;فرخة بدون رز|375|عيش، بطاطس، تومية، مخلل;فرخة مشوية سادة|350;نص فرخة مع رز|225|عيش، رز، بطاطس، تومية، مخلل;نص فرخة بدون رز|210|عيش، بطاطس، تومية، مخلل;ربع فرخة ورك|125|عيش، رز، بطاطس، تومية، مخلل;ربع فرخة صدر|140|عيش، رز، بطاطس، تومية، مخلل'],
-['أصحاب السعادة','','صاحب السعادة|265|ربع كيلو شاورما فراخ، عيش، بطاطس، مخلل، قطعة محمرة، رز، تومية;صاحبة السعادة|340|ربع كيلو شاورما لحم، عيش، بطاطس، مخلل، قطعة محمرة، رز، تومية;صاحبة السعادة الجامبو|405|نص كيلو شاورما فراخ، عيش، بطاطس، مخلل، قطعة محمرة، رز، تومية;صاحب السعادة الجامبو|545|نص كيلو شاورما لحم، عيش، بطاطس، مخلل، قطعة محمرة، رز، تومية'],
-['كريب','','شاورما فراخ|135;شاورما لحم|160;بانيه|120;استربس|120;كرسبي|120;زنجر|120;شيش|145;فاهيتا|125;برجر فراخ|110;ميكس فراخ|175;سجق|110;كبدة لحم|110;كبدة فراخ|110;برجر لحم|110;ميكسيكان|125;كفتة|120;مو صلاح|170;رومي|105;موتزاريلا|100;عشاق الجبن|110;بطاطس|85;مفروم|120;بسطرمة|120;نوتيلا|85'],
-['وجبات رشة ملح','','كرسبي 5 قطع|225;كرسبي 4 قطع|210;زنجر 5 قطع|225;زنجر 4 قطع|210;بانيه 5 قطع|225;بانيه 4 قطع|210;بانيه 3 قطع|185;اسكالوب بانيه 5 قطع|225;كبدة لحم اسكندراني|160;كبدة فراخ|160;فاهيتا|190;مكسيكي|190;كفتة لحم على فحم|225;شيش|230'],
-['وجبات ميكس','','ميكس|215|ربع صدر + قطعتين بانيه;ميكس|200|ربع ورك + قطعتين بانيه;ميكس|215|ربع صدر + سيخ كفتة;ميكس|200|ربع ورك + سيخ كفتة;ميكس|255|ربع صدر + سيخ شيش + سيخ كفتة;ميكس|240|ربع ورك + سيخ شيش + سيخ كفتة;ميكس|245|ربع صدر + قطعة بانيه + سيخ كفتة;ميكس|230|ربع ورك + قطعة بانيه + سيخ كفتة;ميكس|205|سيخ شيش + قطعتين بانيه + سيخ كفتة;ميكس|225|ربع صدر + سيخ شيش;ميكس|210|ربع ورك + سيخ شيش;ميكس البطل|225'],
-['مكرونة صوص أحمر','','سادة|65;خضروات ومشروم|75;مفروم|100;سجق|110;بسطرمة|120;لحوم|120;تونة|120;جمبري|155;سي فود|140;شاورما فراخ|130;كبدة|105;موزاريلا|40'],
-['مكرونة صوص أبيض','','بشاميل|115;الفريدو تشيكن|135;الفريدو جمبري|185;الفريدو سي فود|160;نجرسكو تشيكن|135;نجرسكو لحم|145;كاربونارا|130'],
-['ماريا','','فراخ موتزريلا|155;لحمة موتزريلا|170;ميكس موتزريلا|170;كرسبي|155;بانيه|155;زنجر|155'],
-['شاورما عربي','','عربي فراخ|145;عربي فراخ إكسترا|160;عربي فراخ دبل|205;عربي لحم|205;عربي لحم إكسترا|225;عربي لحم دبل|270;وجبة رشة ملح|160|شرائح عيش، شرائح شاورما، مشروم، موزريلا'],
-['بيتزا','L/XL','مارجريتا|130/140;خضار|140/150;مشروم|145/155;كيري|155/165;ميكس تشيز|160/170;صوص رانش|160/170;تونا|180/185;كابوريا|165/175;جمبري|240/255;سبيط|175/185;سي فود|205/235;شاورما فراخ|175/190;شاورما لحم|205/225;شاورما ميكس|205/225;تشيكن باربيكيو|175/195;تشيكن كرسبي|175/190;تشيكن مشروم|175/190;شيش طاووق|170/180;هوت دوج|170/180;سلامي|170/180;بسطرمة|170/180;سجق|170/180;مفروم|170/180;سوبر سوبريم|185/195;مشكل لحوم|180/190;رشة ملح محشية الأطراف|185/195;تشيكن رانشي|175/195']];
-const seed=SEED.flatMap(([c,s,l],g)=>l.split(';').map((x,i)=>{const [n,p,d='']=x.split('|');return{id:`s${g}_${i}`,o:g*100+i,c,s,n,p,d,img:'',on:true}}));
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3.5 9.5 4l1 3.5-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2L20 14.5l.5 2.5c0 1.4-1.6 2.5-3 2.5C10.5 19.5 4.5 13.5 4.5 6.5c0-1.4 1.1-3 2.5-3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 3.6a8.3 8.3 0 0 0-7 12.8L4 20.4l4.1-1a8.3 8.3 0 1 0 3.9-15.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.2 8.4c.3-.6.9-.6 1.1-.2l.7 1.4c.1.3 0 .5-.2.7l-.4.4c-.1.1-.2.3 0 .6.5.8 1.3 1.6 2.1 2 .3.2.5.1.6 0l.4-.4c.2-.2.4-.3.7-.2l1.4.7c.4.2.4.8-.2 1.1-.7.4-1.7.5-2.7 0a8 8 0 0 1-3.4-3.4c-.5-1-.4-2 0-2.7Z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6-5.6 6-10a6 6 0 1 0-12 0c0 4.4 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+</svg>
 
-const $app=document.getElementById('app'),$bar=document.getElementById('bar');
-function h(t,a={},...k){const e=document.createElement(t);for(const x in a){if(x.startsWith('on')||x==='value'||x==='checked')e[x]=a[x];else e.setAttribute(x,a[x])}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e}
-const sizes=i=>String(i.p).split('/').map((v,k)=>({s:i.s?i.s.split('/')[k]||'':'',v:Number(v)})).filter(x=>x.v>0);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('rm2_'+k))??d}catch(e){return d}};
-const save=(k,v)=>{localStorage.setItem('rm2_'+k,JSON.stringify(v))};
+<header class="hdr" id="hdr">
+  <div class="hdr__in">
+    <a class="brand" href="#top" aria-label="رشة ملح، الصفحة الرئيسية">
+      <span class="brand__mark" aria-hidden="true">
+        <img src="assets/img/logo.png" alt="" width="30" height="30" decoding="async">
+      </span>
+      <span class="brand__txt">
+        <span class="brand__name">رشة ملح</span>
+        <span class="brand__sub">مطبخ سوري · دمنهور</span>
+      </span>
+    </a>
+    <nav class="hdr__nav" aria-label="تنقل">
+      <button class="navlink" data-scroll="menu">المنيو</button>
+      <button class="navlink" data-scroll="about">عن المطعم</button>
+      <button class="navlink" data-scroll="contact">تواصل</button>
+    </nav>
+    <div class="hdr__side">
+      <span class="pill" id="openPill" data-state="open"><i class="dot"></i><span id="openText">مفتوح</span></span>
+      <button class="cartbtn" id="cartBtn" aria-label="السلة">
+        <svg class="ic"><use href="#i-bag"/></svg>
+        <span class="cartbtn__n" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
 
-let items=[],cfg={fee:0,open:true,tel:'01020588666'},orders=[],cart={},view='shop',cat='',edit=null,logged=false,note='',db,audio,known=null;
-const form={name:'',phone:'',addr:''};
+<main id="top">
+<div id="home">
+  <section class="hero">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="wrap hero__grid">
+      <div class="hero__txt">
+        <p class="kicker">مطبخ سوري · دمنهور</p>
+        <h1 class="hero__title">رشة ملح</h1>
+        <p class="hero__lede">شاورما على الفحم، فراخ مشوية، وعجين بيتزا طازة كل يوم. اطلب من هنا وطلبك يوصل للمطبخ على طول — من غير مكالمات ولا انتظار على الخط.</p>
+        <div class="hero__cta">
+          <button class="btn btn--brand" data-scroll="menu">اطلب دلوقتي</button>
+          <a class="btn btn--line" id="callBtn" href="#contact">اتصل بالمطعم</a>
+        </div>
+        <dl class="hero__meta">
+          <div><dt>مواعيد العمل</dt><dd id="heroHours">من 10 الصبح لـ 2 بعد منتصف الليل</dd></div>
+          <div><dt>التوصيل</dt><dd id="heroFee">20 ج.م داخل دمنهور</dd></div>
+          <div><dt>أقل طلب</dt><dd id="heroMin">75 ج.م</dd></div>
+        </dl>
+      </div>
+      <figure class="hero__fig">
+        <div class="hero__frame">
+          <img src="assets/img/shawarma-chef.jpg" alt="شاورما رشة ملح مع البطاطس والأرز" width="470" height="360" fetchpriority="high">
+        </div>
+        <figcaption><span>من مطبخ رشه ملح</span><span class="hero__figline" aria-hidden="true"></span><span>دمنهور</span></figcaption>
+      </figure>
+    </div>
+  </section>
 
-if(FIREBASE_CONFIG){
- firebase.initializeApp(FIREBASE_CONFIG);const f=firebase.firestore(),fail=e=>{note='حصل خطأ: '+e.code;draw()};
- let stop;
- db={
-  start(){f.collection('items').onSnapshot(s=>{items=s.docs.map(d=>d.data()).sort((a,b)=>a.o-b.o);draw(true)},fail);
-   f.doc('config/main').onSnapshot(d=>{Object.assign(cfg,d.data());draw(true)},fail);
-   firebase.auth().onAuthStateChanged(u=>{logged=!!u;if(stop)stop();if(u)stop=f.collection('orders').orderBy('at','desc').limit(100).onSnapshot(s=>got(s.docs.map(d=>({...d.data(),id:d.id}))),fail);draw()})},
-  login:(e,p)=>firebase.auth().signInWithEmailAndPassword(e,p),logout:()=>firebase.auth().signOut(),
-  put:i=>f.doc('items/'+i.id).set(i),del:id=>f.doc('items/'+id).delete(),
-  seed(){const b=f.batch();seed.forEach(i=>b.set(f.doc('items/'+i.id),i));return b.commit()},
-  setCfg:()=>f.doc('config/main').set(cfg),
-  order:o=>f.collection('orders').add({...o,at:firebase.firestore.FieldValue.serverTimestamp()}),
-  status:(id,st)=>f.doc('orders/'+id).update({st})
- };
-}else{
- const keep=()=>{save('items',items);save('cfg',cfg);save('orders',orders)};
- db={
-  start(){items=load('items',seed);Object.assign(cfg,load('cfg',{}));orders=load('orders',[]);logged=true},
-  async put(i){const k=items.findIndex(x=>x.id===i.id);k<0?items.push(i):items[k]=i;keep()},
-  async del(id){items=items.filter(x=>x.id!==id);keep()},
-  async setCfg(){keep()},
-  async order(o){orders.unshift({...o,id:'o'+Date.now()});keep()},
-  async status(id,st){orders.find(o=>o.id===id).st=st;keep()},
-  logout(){}
- };
-}
-function got(list){const fresh=known&&list.some(o=>!known.has(o.id));known=new Set(list.map(o=>o.id));orders=list;if(fresh&&audio){const s=audio.createOscillator();s.connect(audio.destination);s.frequency.value=880;s.start();s.stop(audio.currentTime+.7)}draw(true)}
-async function run(f,ok){try{await f();note=ok||''}catch(e){note='مقدرناش ننفذ. راجع النت أو البيانات، ولو صورة جرب واحدة أصغر.'}draw()}
+  <section class="menu" id="menu">
+    <div class="wrap menu__grid">
+      <aside class="cats" aria-label="أقسام المنيو">
+        <p class="eyebrow">المنيو</p>
+        <ul class="cats__list" id="catList"></ul>
+        <p class="cats__note">الأسعار بالجنيه المصري. الأصناف اللي خلصت بتظهر معلّمة لحد ما ترجع.</p>
+      </aside>
+      <div class="menu__body" id="menuBody" aria-live="polite"></div>
+    </div>
+  </section>
 
-const lines=()=>Object.entries(cart).map(([k,q])=>{const [id,s]=k.split('|'),i=items.find(x=>x.id===id),z=i&&i.on&&sizes(i).find(x=>x.s===s);return z&&q>0?{k,id,s,q,n:i.c+': '+i.n+(i.d?' ('+i.d+')':''),v:z.v}:null}).filter(Boolean);
-const sum=l=>l.reduce((t,x)=>t+x.v*x.q,0);
-const add=(k,d)=>{cart[k]=Math.max(0,(cart[k]||0)+d);draw()};
-const pic=i=>i.img?h('img',{src:i.img,alt:i.n,loading:'lazy'}):null;
-const field=(k,ph)=>h(k==='addr'?'textarea':'input',{placeholder:ph,value:form[k],maxlength:k==='addr'?300:60,oninput:e=>form[k]=e.target.value});
+  <section class="about" id="about">
+    <div class="wrap about__grid">
+      <div class="about__txt">
+        <p class="eyebrow eyebrow--light">عن المطعم</p>
+        <h2 class="h2">مطبخ سوري على أرض دمنهور</h2>
+        <p>رشة ملح بدأت من فكرة بسيطة: شاورما ومشويات تتعمل بجد، وتوصل للبيت وهي لسه سخنة. عندنا على شارع عبد السلام الشاذلي في دمنهور، بنشتغل على الشاورما العربي، الفراخ المشوية على الفحم، الكريب، والبيتزا اللي بتتعجن كل يوم.</p>
+        <p>كل حاجة بتتحضر بعد ما الطلب يوصل، عشان كده بنطلب منك مهلة قصيرة قبل ما الأوردر يخرج.</p>
+        <ul class="about__facts">
+          <li><svg class="ic"><use href="#i-pin"/></svg><span>شارع عبد السلام الشاذلي، دمنهور</span></li>
+          <li><svg class="ic"><use href="#i-clock"/></svg><span id="aboutHours">يوميًا من 10 الصبح لـ 2 بعد منتصف الليل</span></li>
+        </ul>
+      </div>
+      <figure class="about__fig">
+        <img src="assets/img/pasta.jpg" alt="مكرونة بالفراخ والموتزريلا في علب رشة ملح" width="520" height="720" loading="lazy">
+        <figcaption>المكرونة عندنا بتتغطى موتزريلا وتدخل الفرن على الطلب.</figcaption>
+      </figure>
+    </div>
+  </section>
 
-function shop(){
- const cats=[...new Set(items.map(i=>i.c))];if(!cats.includes(cat))cat=cats[0];
- if(view==='cart'){const l=lines();return[h('div',{class:'box'},h('h2',{},'طلبك'),l.length?l.map(x=>h('div',{class:'row'},h('span',{class:'n'},x.n+' '+x.s),h('button',{onclick:()=>add(x.k,-1)},'−'),x.q,h('button',{onclick:()=>add(x.k,1)},'+'),x.v*x.q+' ج')):h('p',{},'السلة فاضية.'),h('p',{},`التوصيل: ${cfg.fee} ج، الإجمالي: ${sum(l)+Number(cfg.fee)} ج`),field('name','الاسم'),field('phone','رقم الموبايل'),field('addr','العنوان بالتفصيل وأي ملاحظات'),h('button',{class:'go',onclick:send},'أكد الطلب'))]}
- return[h('nav',{},cats.map(c=>h('button',{class:c===cat?'go':'',onclick:()=>{cat=c;draw()}},c))),h('div',{class:'box'},items.length?items.filter(i=>i.c===cat).map(i=>h('div',{class:'row'},pic(i),h('div',{class:'n'},h('b',{},i.n),h('small',{},i.d)),i.on?sizes(i).map(z=>h('button',{onclick:()=>add(i.id+'|'+z.s,1)},`${z.s} ${z.v} ج +`)):h('small',{},'خلص حالياً'))):h('p',{},'المنيو لسه متضافش.'))]
-}
-function send(){
- const l=lines(),phone=form.phone.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g,'');
- if(!cfg.open){note='المطعم مقفول للطلبات دلوقتي.';return draw()}
- if(!l.length||!form.name.trim()||!/^01\d{9}$/.test(phone)||!form.addr.trim()){note='ضيف صنف واكتب الاسم ورقم موبايل صحيح والعنوان.';return draw()}
- const o={name:form.name.trim(),phone,addr:form.addr.trim(),st:'جديد',fee:Number(cfg.fee),total:sum(l)+Number(cfg.fee),lines:l.map(({id,s,q,n,v})=>({id,s,q,n,v}))};
- if(!FIREBASE_CONFIG)o.at=Date.now();
- const sent=cart;cart={};view='shop';
- run(async()=>{try{await db.order(o)}catch(e){cart=sent;view='cart';throw e}},FIREBASE_CONFIG?'طلبك وصل للمطعم، هنكلمك للتأكيد.':'تجربة: الطلب ظهر في لوحة التحكم على الجهاز ده.');
-}
-function shrink(file,done){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,500/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(file)}
-function editor(){
- const e=edit,inp=(k,l)=>h('label',{},l,h('input',{value:e[k],oninput:v=>e[k]=v.target.value}));
- return h('div',{class:'box'},h('h2',{},'تعديل صنف'),inp('n','الاسم'),inp('c','القسم'),inp('d','الوصف'),inp('s','الأحجام، مثال M/L/XL (سيبها فاضية لو حجم واحد)'),inp('p','السعر، ولو أحجام افصل بـ / وحط - للحجم اللي مش موجود'),pic(e),h('label',{},'الصورة',h('input',{type:'file',accept:'image/*',onchange:v=>v.target.files[0]&&shrink(v.target.files[0],u=>{e.img=u;draw()})})),
-  h('button',{class:'go',onclick:()=>{if(!e.n.trim()||!sizes(e).length){note='اكتب الاسم والسعر.';return draw()}run(async()=>{await db.put(e);edit=null},'اتحفظ.')}},'احفظ'),h('button',{onclick:()=>{edit=null;draw()}},'إلغاء'),e.img?h('button',{onclick:()=>{e.img='';draw()}},'شيل الصورة'):null)
-}
-let q='',mail='',pass='',ask=null;
-function admin(){
- if(!logged)return[h('div',{class:'box'},h('h2',{},'دخول الأدمن'),h('input',{type:'email',placeholder:'الإيميل',oninput:e=>mail=e.target.value}),h('input',{type:'password',placeholder:'كلمة السر',oninput:e=>pass=e.target.value}),h('button',{class:'go',onclick:()=>{audio=new AudioContext();run(()=>db.login(mail,pass))}},'ادخل'))];
- if(edit)return[editor()];
- const today=new Date().toDateString(),when=o=>new Date(o.at?.toMillis?o.at.toMillis():o.at||Date.now());
- const sales=orders.filter(o=>o.st!=='ملغي'&&when(o).toDateString()===today).reduce((t,o)=>t+o.total,0);
- const wrong=o=>o.total!==o.fee+o.lines.reduce((t,x)=>{const i=items.find(y=>y.id===x.id),z=i&&sizes(i).find(y=>y.s===x.s);return t+(z?z.v:0)*x.q},0);
- const list=h('div',{});const fill=()=>list.replaceChildren(...items.filter(i=>(i.n+i.c).includes(q)).map(i=>h('div',{class:'row'},pic(i),h('div',{class:'n'},h('b',{},i.n),h('small',{},`${i.c}، ${i.p} ج ${i.d}`)),h('button',{onclick:()=>{edit={...i};draw()}},'عدل'),h('button',{onclick:()=>run(()=>db.put({...i,on:!i.on}))},i.on?'متاح':'خلصان'),h('button',{onclick:()=>{if(ask===i.id)run(()=>db.del(i.id),'اتمسح.');else{ask=i.id;draw()}}},ask===i.id?'متأكد؟':'امسح'))));fill();
- return[h('div',{class:'box'},h('h2',{},'الطلبات'),h('p',{},`مبيعات النهارده (من آخر 100 طلب): ${sales} ج`),h('button',{onclick:()=>{audio=new AudioContext()}},'فعّل صوت التنبيه'),
-   orders.map(o=>h('div',{class:'row'},h('div',{class:'n'},h('b',{},`${o.name}، ${o.total} ج`),h('small',{},when(o).toLocaleString('ar-EG')),o.lines.map(x=>h('small',{},`${x.q}× ${x.n} ${x.s}`)),h('small',{},o.addr),h('a',{href:'tel:'+o.phone},o.phone),wrong(o)?h('small',{},'راجع الإجمالي: مختلف عن الأسعار الحالية.'):null),h('select',{onchange:e=>run(()=>db.status(o.id,e.target.value))},['جديد','بيتحضر','خرج للتوصيل','اتسلم','ملغي'].map(s=>h('option',o.st===s?{selected:''}:{},s)))))),
-  h('div',{class:'box'},h('h2',{},'الإعدادات'),h('label',{},'سعر التوصيل',h('input',{type:'number',min:0,value:cfg.fee,onchange:e=>{cfg.fee=Math.max(0,Number(e.target.value));run(db.setCfg,'اتحفظ.')}})),h('label',{},'تليفون المطعم',h('input',{value:cfg.tel,onchange:e=>{cfg.tel=e.target.value;run(db.setCfg,'اتحفظ.')}})),h('button',{onclick:()=>{cfg.open=!cfg.open;run(db.setCfg)}},cfg.open?'الطلبات مفتوحة (اقفلها)':'الطلبات مقفولة (افتحها)'),FIREBASE_CONFIG?h('button',{onclick:db.logout},'خروج'):null),
-  h('div',{class:'box'},h('h2',{},'الأصناف'),h('button',{class:'go',onclick:()=>{edit={id:'n'+Date.now(),o:Date.now(),c:cat||'',s:'',n:'',p:'',d:'',img:'',on:true};draw()}},'صنف جديد'),FIREBASE_CONFIG&&!items.length?h('button',{onclick:()=>run(db.seed,'المنيو اترفع.')},'ارفع المنيو الأساسي'):null,h('input',{placeholder:'دور على صنف',value:q,oninput:e=>{q=e.target.value;fill()}}),list)]
-}
-function draw(remote){
- // تحديث من السيرفر ميمسحش اللي المستخدم بيكتبه
- if(remote&&document.activeElement?.matches('input,textarea'))return;
- $app.replaceChildren(h('h1',{},'رشة ملح'),h('div',{},'دمنهور، شارع عبد السلام الشاذلي. ',h('a',{href:'tel:'+cfg.tel},cfg.tel)),h('button',{onclick:()=>{view=view==='admin'?'shop':'admin';note='';draw()}},view==='admin'?'ارجع للمنيو':'دخول الإدارة'),h('p',{role:'status'},h('b',{},note)),...(view==='admin'?admin():shop()));
- $bar.hidden=view!=='shop';const l=lines();$bar.replaceChildren(h('button',{class:'go',onclick:()=>{view='cart';note='';draw();scrollTo(0,0)}},`السلة (${l.reduce((t,x)=>t+x.q,0)}) ${sum(l)} ج`));
-}
-db.start();draw();
-</script>
+  <section class="contact" id="contact">
+    <div class="wrap contact__grid">
+      <div>
+        <p class="eyebrow">تواصل</p>
+        <h2 class="h2">إحنا على بعد مكالمة</h2>
+        <p class="contact__lede">لو عندك سؤال عن طلب، أو عايز تعرف إيه اللي ناقص النهارده، كلمنا مباشرة.</p>
+        <div class="contact__actions" id="contactActions"></div>
+      </div>
+      <div class="hours" id="hoursTable"></div>
+    </div>
+  </section>
+</div>
+<div id="page" hidden></div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr__in">
+    <div class="ftr__brand">
+      <span class="brand__name">رشة ملح</span>
+      <p>مطبخ سوري · دمنهور، البحيرة</p>
+    </div>
+    <nav class="ftr__nav" aria-label="روابط الفوتر">
+      <button class="navlink" data-scroll="menu">المنيو</button>
+      <button class="navlink" data-scroll="about">عن المطعم</button>
+      <button class="navlink" data-scroll="contact">تواصل</button>
+      <a class="navlink" href="admin.html">لوحة التحكم</a>
+    </nav>
+    <p class="ftr__fine">الأسعار بالجنيه المصري. © <span id="yr"></span> رشة ملح.</p>
+  </div>
+</footer>
+
+<button class="cartbar" id="cartBar" hidden>
+  <span class="cartbar__l"><span id="cartBarCount">0 أصناف</span><span class="cartbar__dot" aria-hidden="true"></span><span id="cartBarTotal">0 ج.م</span></span>
+  <span class="cartbar__r">عرض السلة <svg class="ic"><use href="#i-arrow"/></svg></span>
+</button>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="drawer" hidden aria-label="سلة الطلبات" role="dialog" aria-modal="true"></aside>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/js/app.js"></script>
 </body>
 </html>
