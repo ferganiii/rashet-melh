@@ -2,7 +2,7 @@
    Vanilla ES modules, no framework, no build step. */
 
 import { categories } from './menu-data.js';
-import { store, statusLabel } from './store.js';
+import { store, statusLabel, waNumber, telNumber } from './store.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -676,7 +676,7 @@ function waUrl(order) {
     .map((l) => `• ${l.qty}× ${l.name}${l.size ? ` (${l.size})` : ''}${l.extras?.length ? ` + ${l.extras.map((e) => e.name).join('، ')}` : ''} = ${l.unit * l.qty} ج.م`)
     .join('\n');
   const text = `طلب جديد ${order.id}\n\n${lines}\n\nالاسم: ${order.customer.name}\nالموبايل: ${order.customer.phone}\nالعنوان: ${order.customer.address}${order.note ? `\nملاحظات: ${order.note}` : ''}\n\nالمجموع: ${order.subtotal} ج.م\nالتوصيل: ${order.deliveryFee} ج.م\nالإجمالي: ${order.total} ج.م`;
-  return `https://wa.me/${String(s.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${waNumber(s.whatsapp)}?text=${encodeURIComponent(text)}`;
 }
 
 async function renderOrder(id) {
@@ -716,7 +716,7 @@ async function renderOrder(id) {
       </div>
       <div class="confirm__actions">
         <a class="btn btn--wa" href="${waUrl(order)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> ابعت الطلب على واتساب</a>
-        <a class="btn btn--outline" href="tel:${esc(s.phone || '')}"><svg class="ic"><use href="#i-phone"/></svg> اتصل بالمطعم</a>
+        <a class="btn btn--outline" href="tel:${esc(telNumber(s.phone || ''))}"><svg class="ic"><use href="#i-phone"/></svg> اتصل بالمطعم</a>
       </div>
       <button class="btn btn--line" data-go="home" style="color:var(--ink);border-color:var(--line);margin-top:10px">اطلب حاجة تانية</button>
     </div>
@@ -735,12 +735,12 @@ function renderSettings() {
   $('#heroFee').textContent = `${s.deliveryFee} ج.م`;
   $('#heroMin').textContent = `${s.minOrder} ج.م`;
   $('#aboutHours').textContent = hoursSummary();
-  $('#callBtn').href = `tel:${s.phone}`;
+  $('#callBtn').href = `tel:${telNumber(s.phone)}`;
 
-  const wa = `https://wa.me/${String(s.whatsapp).replace(/\D/g, '')}`;
+  const wa = `https://wa.me/${waNumber(s.whatsapp)}`;
   $('#contactActions').innerHTML = `
     <a class="btn btn--wa" href="${wa}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> واتساب المطعم</a>
-    <a class="btn btn--outline" href="tel:${esc(s.phone)}"><svg class="ic"><use href="#i-phone"/></svg> ${esc(s.phone)}</a>
+    <a class="btn btn--outline" href="tel:${esc(telNumber(s.phone))}"><svg class="ic"><use href="#i-phone"/></svg> ${esc(s.phone)}</a>
     <a class="btn btn--outline" href="${esc(s.mapsUrl)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-pin"/></svg> العنوان على الخريطة</a>`;
 
   const today = new Date().getDay();

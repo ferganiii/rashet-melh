@@ -75,6 +75,22 @@ export const ORDER_STATUS = [
 
 export const statusLabel = (id) => (ORDER_STATUS.find((s) => s.id === id) || ORDER_STATUS[0]).label;
 
+/* wa.me only understands a full international number. Egyptian local numbers
+   start with 0 (01098665795) and wa.me cannot resolve them, so drop the trunk
+   zero and add the country code. Anything already international is left alone. */
+export const waNumber = (raw) => {
+  let d = String(raw ?? '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('20')) return d;
+  if (d.startsWith('0')) return `20${d.slice(1)}`;
+  if (d.length === 10 && d.startsWith('1')) return `20${d}`;
+  return d;
+};
+
+/* tel: wants the number the way the phone dials it, so the local 01… stays. */
+export const telNumber = (raw) => String(raw ?? '').replace(/[^\d+]/g, '');
+
 const read = (k, fallback) => {
   try {
     const raw = localStorage.getItem(k);

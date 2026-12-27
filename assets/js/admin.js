@@ -1,7 +1,7 @@
 /* لوحة التحكم — orders, menu and settings for one restaurant. */
 
 import { categories } from './menu-data.js';
-import { store, ORDER_STATUS, statusLabel } from './store.js';
+import { store, ORDER_STATUS, statusLabel, waNumber, telNumber } from './store.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -215,8 +215,8 @@ function orderCard(o) {
       ${ORDER_STATUS.filter((s) => s.id !== o.status)
         .map((s) => `<button data-status="${s.id}" data-order="${esc(o.id)}">${s.label}</button>`)
         .join('')}
-      <a href="tel:${esc(o.customer?.phone || '')}"><svg class="ic"><use href="#i-phone"/></svg> اتصال</a>
-      <a href="https://wa.me/2${esc(String(o.customer?.phone || '').replace(/^0/, ''))}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> واتساب</a>
+      <a href="tel:${esc(telNumber(o.customer?.phone))}"><svg class="ic"><use href="#i-phone"/></svg> اتصال</a>
+      <a href="https://wa.me/${esc(waNumber(o.customer?.phone))}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> واتساب</a>
     </div>
   </article>`;
 }
@@ -391,7 +391,7 @@ function settingsView() {
       <label class="field"><span>توصيل مجاني فوق (0 = مقفول)</span><input name="freeDeliveryOver" type="number" min="0" value="${s.freeDeliveryOver}"></label>
       <label class="field"><span>مدة التحضير المتوقعة (دقيقة)</span><input name="prepMinutes" type="number" min="5" value="${s.prepMinutes}"></label>
       <label class="field"><span>تليفون المطعم</span><input name="phone" value="${esc(s.phone)}" dir="ltr"></label>
-      <label class="field"><span>واتساب (بكود الدولة)</span><input name="whatsapp" value="${esc(s.whatsapp)}" dir="ltr"></label>
+      <label class="field"><span>واتساب</span><input name="whatsapp" value="${esc(s.whatsapp)}" dir="ltr" placeholder="01098665795" inputmode="tel"><small style="display:block;font-size:11px;color:var(--muted);margin-top:4px">اكتب الرقم المحلي 01xxxxxxxxx أو بالكود 20xxxxxxxxxx — الاتنين بيتحولوا للينك صح.</small></label>
     </div>
     <label class="field"><span>العنوان</span><input name="address" value="${esc(s.address)}"></label>
     <label class="field"><span>سطر تعريفي على الموقع</span><input name="tagline" value="${esc(s.tagline)}"></label>
@@ -479,8 +479,8 @@ async function saveSettings(e) {
     minOrder: Number(f.minOrder.value) || 0,
     freeDeliveryOver: Number(f.freeDeliveryOver.value) || 0,
     prepMinutes: Number(f.prepMinutes.value) || 30,
-    phone: f.phone.value.trim(),
-    whatsapp: f.whatsapp.value.replace(/\D/g, ''),
+    phone: telNumber(f.phone.value),
+    whatsapp: waNumber(f.whatsapp.value),
     address: f.address.value.trim(),
     tagline: f.tagline.value.trim(),
     acceptOrders: f.acceptOrders.value === '1',
