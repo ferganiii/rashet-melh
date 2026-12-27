@@ -21,6 +21,8 @@ const state = {
   route: 'home',
   sheet: null,
   loading: true,
+  menuCat: '',
+  menuQuery: '',
 };
 
 /* ---------------- cart persistence ---------------- */
@@ -149,6 +151,20 @@ function openState(now = new Date()) {
 
 /* ---------------- rendering: menu ---------------- */
 
+// لون نقطة القسم في شريط الأقسام
+const CAT_DOTS = ['#c2953f', '#b21e17', '#2f6b4a', '#a9701c', '#7d5a2a', '#332821', '#8a6d3b', '#5b6b4a'];
+
+// تطبيع عربي للبحث: "شاورما" = "شاورمه"، "أ" = "ا"
+const norm = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 function itemRow(item) {
   const multi = item.sizes.length > 1;
   const sizeLine = multi
@@ -180,46 +196,57 @@ function renderMenu() {
     body.innerHTML = `<div class="empty"><p>المنيو لسه مش متحمّل. جرّب تحديث الصفحة.</p></div>`;
     return;
   }
-  list.innerHTML = cats.map((c) => `<li><button data-cat="${c.id}">${esc(c.name)}</button></li>`).join('');
-  body.innerHTML = cats
-    .map((c, i) => {
-      const items = state.items.filter((x) => x.cat === c.id);
-      return `<section class="cat" id="cat-${c.id}" data-cat="${c.id}">
+
+  const q = norm(state.menuQuery);
+  const active = state.menuCat || '';
+
+  // شريط الأقسام: كل الأقسام + قسم لكل تصنيف
+  list.innerHTML =
+    `<li><button type="button" data-cat="" data-chip="1"${!active ? ' aria-current="true"' : ''}>كل الأقسام</button></li>` +
+    cats
+      .map(
+        (c, i) =>
+          `<li><button type="button" data-cat="${esc(c.id)}" data-chip="1"${active === c.id ? ' aria-current="true"' : ''}><span class="dot" style="background:${CAT_DOTS[i % CAT_DOTS.length]}"></span>${esc(c.name)}</button></li>`
+      )
+      .join('');
+
+  // خلّي القسم المختار ظاهر في الشريط (بس لو الشريط ظاهر قدام المستخدم)
+  const chip = list.querySelector('button[aria-current="true"]');
+  const bar = list.closest('.menu__bar');
+  const box = bar ? bar.getBoundingClientRect() : null;
+  if (chip && box && box.top < window.innerHeight && box.bottom > 0) {
+    chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
+
+  const groups = cats
+    .filter((c) => !active || c.id === active)
+    .map((c) => ({
+      cat: c,
+      items: state.items.filter((x) => x.cat === c.id && (!q || norm(`${x.name} ${x.desc || ''}`).includes(q))),
+    }))
+    .filter((g) => g.items.length);
+
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const count = $('#menuCount');
+  if (count) count.textContent = q ? `${total} نتيجة` : `${total} صنف`;
+
+  if (!groups.length) {
+    body.innerHTML = `<div class="empty"><p>مفيش صنف بالاسم ده. جرّب كلمة تانية أو امسح البحث.</p></div>`;
+    return;
+  }
+
+  body.innerHTML = groups
+    .map(
+      ({ cat, items }, i) => `<section class="cat" id="cat-${esc(cat.id)}" data-cat="${esc(cat.id)}">
         <header class="cat__hd">
           <span class="cat__no">${String(i + 1).padStart(2, '0')}</span>
-          <h2 class="cat__name">${esc(c.name)}</h2>
+          <h2 class="cat__name">${esc(cat.name)}</h2>
           <span class="cat__n">${items.length} صنف</span>
         </header>
         <div class="items">${items.map(itemRow).join('')}</div>
-      </section>`;
-    })
+      </section>`
+    )
     .join('');
-  observeCats();
-}
-
-function observeCats() {
-  const buttons = $$('#catList button');
-  const sections = $$('.cat');
-  if (!sections.length) return;
-  const setActive = (id) => {
-    buttons.forEach((b) => b.setAttribute('aria-current', b.dataset.cat === id ? 'true' : 'false'));
-    const active = buttons.find((b) => b.dataset.cat === id);
-    const row = active?.parentElement?.parentElement;
-    if (active && row && row.scrollWidth > row.clientWidth) {
-      const rb = row.getBoundingClientRect();
-      const ab = active.getBoundingClientRect();
-      if (ab.right > rb.right + 4 || ab.left < rb.left - 4) active.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
-    }
-  };
-  const io = new IntersectionObserver(
-    (entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActive(visible[0].target.dataset.cat);
-    },
-    { rootMargin: `-${84}px 0px -60% 0px`, threshold: 0 }
-  );
-  sections.forEach((s) => io.observe(s));
-  setActive(sections[0].dataset.cat);
 }
 
 /* ---------------- rendering: cart ---------------- */
@@ -742,9 +769,9 @@ document.addEventListener('click', (e) => {
 
   if (t.matches('#cartBtn,#cartBar')) return openDrawer();
   if (t.dataset.item) return openSheet(t.dataset.item);
-  if (t.dataset.cat) {
-    const sec = document.getElementById(`cat-${t.dataset.cat}`);
-    sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (t.hasAttribute('data-chip')) {
+    state.menuCat = t.dataset.cat || '';
+    renderMenu();
     return;
   }
   if (t.dataset.scroll) {
@@ -786,6 +813,23 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('input', (e) => {
   if (e.target.matches('[data-sheet-note]') && state.sheet) state.sheet.note = e.target.value;
+  if (e.target.id === 'menuSearch') {
+    state.menuQuery = e.target.value;
+    const x = $('#searchClear');
+    if (x) x.hidden = !e.target.value;
+    renderMenu();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#searchClear')) {
+    const input = $('#menuSearch');
+    if (input) input.value = '';
+    state.menuQuery = '';
+    $('#searchClear').hidden = true;
+    renderMenu();
+    input?.focus();
+  }
 });
 
 $('#scrim').addEventListener('click', () => {

@@ -41,6 +41,7 @@
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6-5.6 6-10a6 6 0 1 0-12 0c0 4.4 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -99,12 +100,24 @@
   </section>
 
   <section class="menu" id="menu">
-    <div class="wrap menu__grid">
-      <aside class="cats" aria-label="أقسام المنيو">
-        <p class="eyebrow">المنيو</p>
-        <ul class="cats__list" id="catList"></ul>
-        <p class="cats__note">الأسعار بالجنيه المصري. الأصناف اللي خلصت بتظهر معلّمة لحد ما ترجع.</p>
-      </aside>
+    <div class="wrap">
+      <div class="menu__head">
+        <h2 class="h2 menu__title">المنيو</h2>
+        <p class="menu__note">الأسعار بالجنيه المصري. الأصناف اللي خلصت بتظهر معلّمة لحد ما ترجع.</p>
+      </div>
+      <div class="menu__bar">
+        <ul class="chips" id="catList" aria-label="أقسام المنيو"></ul>
+      </div>
+      <div class="menu__tools">
+        <div class="search">
+          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="menuSearch" type="search" placeholder="ابحث باسم الصنف..." autocomplete="off" enterkeyhint="search" aria-label="ابحث في المنيو">
+          <button class="search__x" id="searchClear" type="button" aria-label="مسح البحث" hidden>
+            <svg class="ic"><use href="#i-close"/></svg>
+          </button>
+        </div>
+        <p class="menu__count" id="menuCount"></p>
+      </div>
       <div class="menu__body" id="menuBody" aria-live="polite"></div>
     </div>
   </section>
