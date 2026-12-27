@@ -124,10 +124,14 @@ const hhmm = (mins) => {
   return `${h12}:${String(mm).padStart(2, '0')} ${suffix}`;
 };
 
+// نص الحالة على شريطين: short بيتعرض على الموبايل الصغير، وmore بيكمّل على الشاشات الأوسع
+const openUntil = (c) => ({ open: true, text: `مفتوح لحد ${hhmm(c)}`, short: 'مفتوح', more: ` لحد ${hhmm(c)}` });
+const closedUntil = (openAt) => ({ open: false, text: `مقفول — بنفتح ${hhmm(openAt)}`, short: 'مقفول', more: ` — بنفتح ${hhmm(openAt)}` });
+
 function openState(now = new Date()) {
   const s = state.settings;
-  if (!s) return { open: false, text: '…' };
-  if (!s.acceptOrders) return { open: false, text: 'الطلبات مقفولة مؤقتًا' };
+  if (!s) return { open: false, text: '…', short: '…', more: '' };
+  if (!s.acceptOrders) return { open: false, text: 'الطلبات مقفولة مؤقتًا', short: 'مقفول مؤقتًا', more: '' };
   const mins = now.getHours() * 60 + now.getMinutes();
   const today = (s.hours || []).find((h) => h.day === now.getDay());
   const yesterday = (s.hours || []).find((h) => h.day === (now.getDay() + 6) % 7);
@@ -136,18 +140,32 @@ function openState(now = new Date()) {
     const o = toMin(today.open);
     const c = toMin(today.close);
     if (c > o) {
-      if (mins >= o && mins < c) return { open: true, text: `مفتوح لحد ${hhmm(c)}` };
+      if (mins >= o && mins < c) return openUntil(c);
     } else {
-      if (mins >= o) return { open: true, text: `مفتوح لحد ${hhmm(c)}` };
+      if (mins >= o) return openUntil(c);
     }
   }
   if (yesterday && !yesterday.closed) {
     const yo = toMin(yesterday.open);
     const yc = toMin(yesterday.close);
-    if (yc <= yo && mins < yc) return { open: true, text: `مفتوح لحد ${hhmm(yc)}` };
+    if (yc <= yo && mins < yc) return openUntil(yc);
   }
   const next = (s.hours || []).find((h) => h.day === now.getDay() && !h.closed);
-  return { open: false, text: next ? `مقفول — بنفتح ${hhmm(toMin(next.open))}` : 'مقفول دلوقتي' };
+  return next ? closedUntil(toMin(next.open)) : { open: false, text: 'مقفول دلوقتي', short: 'مقفول دلوقتي', more: '' };
+}
+
+function paintPill(st) {
+  const pill = $('#openPill');
+  if (!pill) return;
+  pill.dataset.state = st.open ? 'open' : 'closed';
+  pill.setAttribute('aria-label', st.text);
+  const main = pill.querySelector('.pill__main');
+  if (main) main.textContent = st.short || st.text;
+  const more = pill.querySelector('.pill__more');
+  if (more) {
+    more.textContent = st.more || '';
+    more.hidden = !st.more;
+  }
 }
 
 /* ---------------- rendering: menu ---------------- */
@@ -711,9 +729,7 @@ function renderSettings() {
   const s = state.settings;
   if (!s) return;
   const st = openState();
-  const pill = $('#openPill');
-  pill.dataset.state = st.open ? 'open' : 'closed';
-  $('#openText').textContent = st.text;
+  paintPill(st);
 
   $('#heroHours').textContent = hoursCompact();
   $('#heroFee').textContent = `${s.deliveryFee} ج.م`;
@@ -906,10 +922,7 @@ async function boot() {
     renderMenu();
     route();
     setInterval(() => {
-      const st = openState();
-      const pill = $('#openPill');
-      pill.dataset.state = st.open ? 'open' : 'closed';
-      $('#openText').textContent = st.text;
+      paintPill(openState());
     }, 60000);
   } catch (err) {
     console.error(err);

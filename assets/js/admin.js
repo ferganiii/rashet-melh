@@ -405,7 +405,7 @@ function settingsView() {
     <div class="card" style="padding:8px 14px;margin-bottom:18px">
       ${DAYS.map((d, i) => {
         const h = s.hours.find((x) => x.day === i) || { open: '11:00', close: '02:00', closed: false };
-        return `<div class="mrow" style="grid-template-columns:1fr auto auto auto;gap:10px">
+        return `<div class="mrow mrow--hours">
           <span class="mrow__name" style="font-size:13px">${d}</span>
           <input type="time" value="${h.open}" data-hour="open" data-day="${i}" ${h.closed ? 'disabled' : ''} style="height:34px;border:1px solid var(--line);border-radius:3px;padding:0 8px">
           <input type="time" value="${h.close}" data-hour="close" data-day="${i}" ${h.closed ? 'disabled' : ''} style="height:34px;border:1px solid var(--line);border-radius:3px;padding:0 8px">
