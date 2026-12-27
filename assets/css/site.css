@@ -592,6 +592,35 @@ svg.ic { width: 20px; height: 20px; flex: none; }
 @keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
 /* ---------- responsive ---------- */
+/* tablets: 3 columns, wrapping chips, a contained hero photo, a centred sheet */
+@media (min-width: 640px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .chips { flex-wrap: wrap; overflow: visible; }
+  .menu__bar { margin: 0; padding: 10px 0; }
+  .sheet {
+    inset: 50% auto auto 50%; transform: translate(-50%, -46%) scale(.98);
+    width: min(560px, calc(100% - 40px)); max-height: 86vh; border-radius: 6px;
+    opacity: 0; transition: opacity .2s var(--ease), transform .22s var(--ease);
+  }
+  .sheet[data-in="1"] { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  .sheet__grab { display: none; }
+  .sheet__hd { padding-top: 22px; }
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .hero__fig { max-width: 460px; margin-inline: auto; }
+  .hero__frame { aspect-ratio: 4 / 3; }
+}
+
+@media (min-width: 700px) {
+  .checkout { grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; }
+}
+
+@media (min-width: 760px) {
+  .hdr__nav { display: flex; }
+}
+
+
 @media (min-width: 640px) {
   .field--inline { grid-template-columns: 1fr 1fr; }
   .confirm__actions { grid-template-columns: 1fr 1fr; }
