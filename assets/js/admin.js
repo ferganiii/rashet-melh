@@ -312,6 +312,7 @@ function notifyCard() {
    من غير كوكيز ومن غير أي بيانات عن الزائر. */
 const VISITS_STATS = 'https://rashet-visits.almadina-parts.workers.dev/stats?k=k7r2m9wq4t8x';
 
+const visitNum = (n) => new Intl.NumberFormat('ar-EG').format(n);
 const visitClock = (ms) => new Date(ms).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
 const visitDate = (ms) => new Date(ms).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit' });
 const sameCairoDay = (a, b) =>
@@ -348,7 +349,10 @@ function paintVisits() {
   const now = Date.now();
   const mins = Math.max(0, Math.round((now - v.last) / 60000));
   const when = mins < 1 ? 'دلوقتي' : sameCairoDay(v.last, now) ? `النهارده ${visitClock(v.last)}` : `${visitDate(v.last)} · ${visitClock(v.last)}`;
-  el.textContent = `آخر دخول للموقع: ${when} · زيارات النهارده: ${v.todayCount} · الإجمالي: ${v.total}`;
+  const times = (v.todayTimes || []).slice(-4).map(visitClock).join(' · ');
+  const extra = (v.todayCount || 0) > 4 ? ` +${v.todayCount - 4}` : '';
+  const todayPart = v.todayCount ? `زيارات النهارده: ${visitNum(v.todayCount)}${times ? ` (${times}${extra})` : ''}` : 'مفيش زيارات النهارده';
+  el.textContent = `آخر دخول للموقع: ${when} · ${todayPart} · الإجمالي: ${visitNum(v.total)}`;
 }
 
 function ordersView() {
