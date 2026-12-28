@@ -136,7 +136,7 @@ export const items = [
     "price": 135
    }
   ],
-  "photo": "assets/img/menu/shawarma-arabic.jpg",
+  "photo": "assets/img/menu/shawarma-mix.jpg",
   "available": true
  },
  {
@@ -220,7 +220,7 @@ export const items = [
     "price": 100
    }
   ],
-  "photo": "assets/img/menu/shawarma-arabic.jpg",
+  "photo": "assets/img/menu/shawarma-mix.jpg",
   "available": true
  },
  {
@@ -486,7 +486,7 @@ export const items = [
     "price": 35
    }
   ],
-  "photo": "assets/img/menu/fries-b.jpg",
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -514,7 +514,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": "assets/img/menu/mozzarella.jpg",
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -542,7 +542,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": "assets/img/menu/fries-b.jpg",
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -556,7 +556,7 @@ export const items = [
     "price": 50
    }
   ],
-  "photo": "assets/img/menu/mozzarella.jpg",
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -584,7 +584,7 @@ export const items = [
     "price": 65
    }
   ],
-  "photo": "assets/img/menu/fries-b.jpg",
+  "photo": "assets/img/menu/fries.jpg",
   "available": true
  },
  {
@@ -598,7 +598,7 @@ export const items = [
     "price": 410
    }
   ],
-  "photo": "assets/img/menu/chicken-rice.jpg",
+  "photo": "assets/img/menu/whole-chicken.jpg",
   "available": true
  },
  {
@@ -612,7 +612,7 @@ export const items = [
     "price": 375
    }
   ],
-  "photo": "assets/img/menu/chicken-grill.jpg",
+  "photo": "assets/img/menu/whole-chicken.jpg",
   "available": true
  },
  {
@@ -640,7 +640,7 @@ export const items = [
     "price": 225
    }
   ],
-  "photo": "assets/img/menu/chicken-grill.jpg",
+  "photo": "assets/img/menu/whole-chicken.jpg",
   "available": true
  },
  {
@@ -654,7 +654,7 @@ export const items = [
     "price": 210
    }
   ],
-  "photo": "assets/img/menu/chicken-grill.jpg",
+  "photo": "assets/img/menu/whole-chicken.jpg",
   "available": true
  },
  {
@@ -1802,7 +1802,7 @@ export const items = [
     "price": 145
    }
   ],
-  "photo": "assets/img/menu/shawarma-arabic.jpg",
+  "photo": "assets/img/menu/shawarma-mix.jpg",
   "available": true
  },
  {
@@ -1816,7 +1816,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": "assets/img/menu/shawarma-plate.jpg",
+  "photo": "assets/img/menu/shawarma-mix.jpg",
   "available": true
  },
  {
@@ -1830,7 +1830,7 @@ export const items = [
     "price": 205
    }
   ],
-  "photo": "assets/img/menu/shawarma.jpg",
+  "photo": "assets/img/menu/shawarma-mix.jpg",
   "available": true
  },
  {
@@ -1844,7 +1844,7 @@ export const items = [
     "price": 205
    }
   ],
-  "photo": "assets/img/menu/shawarma-arabic.jpg",
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -1872,7 +1872,7 @@ export const items = [
     "price": 270
    }
   ],
-  "photo": "assets/img/menu/shawarma.jpg",
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {
@@ -1886,7 +1886,7 @@ export const items = [
     "price": 160
    }
   ],
-  "photo": "assets/img/menu/shawarma-arabic.jpg",
+  "photo": "assets/img/menu/shawarma-plate.jpg",
   "available": true
  },
  {

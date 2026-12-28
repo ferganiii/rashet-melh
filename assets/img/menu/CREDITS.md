@@ -1,27 +1,34 @@
-# صور المنيو (نسخة الديمو)
+# صور المنيو واللوجو (نسخة الديمو)
 
-صور الأطباق في `assets/img/menu/`:
+## اللوجو
+`assets/img/logo.png` (الهيدر) و`favicon.png` و`icon-180.png` و`icon-192.png` و`icon-512.png` و`icon-512-maskable.png`:
+لوجو رشة ملح الحقيقي من صورة صفحتهم الرسمية على فيسبوك (facebook.com/PINCH.RESTAURANT)، الصورة الكبيرة 1280×1280، والأيقونات اتعملت منها من جديد في 28 ديسمبر 2026.
 
-**من صفحة المطعم على فيسبوك (facebook.com/PINCH.RESTAURANT):**
-- shawarma.jpg — سندوتش شاورما (صورة من صفحتهم)
-- shawarma-arabic.jpg — شاورما عربي بطاطس (صفحتهم)
-- shawarma-plate.jpg — طبق شاورما/مشكل (صفحتهم)
-- special.jpg, meal-box.jpg — وجبة بوكس (صفحتهم)
-- burger.jpg — برجر ووجبة (صفحتهم)
-- chicken-rice.jpg — فرخة مشوية على رز (صفحتهم)
-- chicken-grill.jpg — فراخ على الشواية (صفحتهم)
-- mixed-grill.jpg — كفتة/مشويات مع رز (صفحتهم)
-- mix-rice.jpg — طبق مشكل (صفحتهم)
-- fried-chicken.jpg — قطع فراخ مقرمشة (صفحتهم)
-- pizza.jpg, pizza-2.jpg — بيتزا (صفحتهم)
-- pasta.jpg, pasta-white.jpg, pasta-b.jpg — مكرونة (صفحتهم)
+## صور الأطباق — كلها من صفحة المطعم على فيسبوك (facebook.com/PINCH.RESTAURANT)
 
-**صور حرة الاستخدام (مش أكل المطعم) — توضيحية:**
-- fries.jpg, fries-b.jpg — بطاطس مقلية.
-  المصدر: Wikimedia Commons، رخصة CC BY 2.0.
-- mozzarella.jpg — أصابع موتزريلا.
-  المصدر: Wikimedia Commons، رخصة CC BY-SA 2.0.
-- crepe.jpg, crepe-b.jpg — كريب.
-  المصدر: Wikimedia Commons، رخصة CC0 (الملكية العامة).
+اتنزّلت من بوستات الصفحة نفسها (28 ديسمبر 2026)، وكل صورة اتقصّت 4:3 و800×600 من غير أي تعديل على شكل الأكل:
 
-أي صورة هنا تقدر تتبدل من لوحة التحكم: المنيو ← تعديل الصنف ← ارفع صورة من التليفون.
+- shawarma.jpg — سبيت الشاورما وسندوتشين ملفوفين
+- shawarma-mix.jpg — بوكس شاورما ميكس مع الغموسات
+- chicken-grill.jpg — قطع فراخ مشوية مع بطاطس على ورق رشة ملح
+- whole-chicken.jpg — فرخة مشوية كاملة على الرز
+- burger.jpg — برجر مع بطاطس في بوكس
+- fried-chicken.jpg — فراخ مقرمشة مع بطاطس وغموسات
+- meal-box.jpg — وجبة بوكس (فراخ + بطاطس + غموسات)
+- mixed-grill.jpg — صواني فراخ ورز وكفتة (وجبات ميكس)
+- special.jpg — صواني فراخ مشوية على رز (أصحاب السعادة)
+- fries.jpg — بطاطس بصوص الشيدر
+- pasta.jpg, pasta-b.jpg, pasta-white.jpg — مكرونة في صواني المطعم
+- pizza.jpg, pizza-2.jpg — بيتزا
+- shawarma-plate.jpg — طبق لحوم على رز
+- shawarma-arabic.jpg — مشويات على رز
+- chicken-rice.jpg — فرخة على رز
+- mix-rice.jpg — طبق مشكل
+
+## صور حرة الاستخدام (مش أكل المطعم) — لسه مكانها فاضي على الصفحة
+مفيش صور حقيقية للأصناف دي على صفحتهم، فسيبتها زي ما هي:
+- fries-b.jpg — بطاطس مقلية. Wikimedia Commons، CC BY 2.0.
+- mozzarella.jpg — أصابع موتزريلا. Wikimedia Commons، CC BY-SA 2.0.
+- crepe.jpg, crepe-b.jpg — كريب. Wikimedia Commons، CC0.
+
+أي صورة تقدر تتبدل من لوحة التحكم: المنيو ← تعديل الصنف ← ارفع صورة من التليفون.
