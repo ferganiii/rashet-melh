@@ -104,3 +104,5 @@ service cloud.firestore {
 - `GET  https://rashet-visits.almadina-parts.workers.dev/stats?k=...` — بيقرأ منه سطر «آخر دخول» في لوحة التحكم.
 
 من غير كوكيز ومن غير أي بيانات عن الزائر: بيتسجّل الوقت بس. مفتاح القراءة محفوظ في `assets/js/admin.js` (`VISITS_STATS`).
+
+> ملاحظة كاش: لما تعدّل `app.js` أو `admin.js` غيّر رقم `?v=` في `index.html` / `admin.html` — GitHub Pages بيحفظ الملفات عند المتصفح 10 دقايق.
