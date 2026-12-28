@@ -350,9 +350,11 @@ function paintVisits() {
   const mins = Math.max(0, Math.round((now - v.last) / 60000));
   const when = mins < 1 ? 'دلوقتي' : sameCairoDay(v.last, now) ? `النهارده ${visitClock(v.last)}` : `${visitDate(v.last)} · ${visitClock(v.last)}`;
   const times = (v.todayTimes || []).slice(-4).map(visitClock).join(' · ');
-  const extra = (v.todayCount || 0) > 4 ? ` +${v.todayCount - 4}` : '';
-  const todayPart = v.todayCount ? `زيارات النهارده: ${visitNum(v.todayCount)}${times ? ` (${times}${extra})` : ''}` : 'مفيش زيارات النهارده';
-  el.textContent = `آخر دخول للموقع: ${when} · ${todayPart} · الإجمالي: ${visitNum(v.total)}`;
+  const extra = (v.todayCount || 0) > 4 ? ` +${visitNum(v.todayCount - 4)}` : '';
+  const todayPart = v.todayCount
+    ? `زيارات النهارده: ${visitNum(v.todayCount)}${times ? ` (${times}${extra})` : ''} · الإجمالي: ${visitNum(v.total)}`
+    : `مفيش زيارات النهارده · الإجمالي: ${visitNum(v.total)}`;
+  el.innerHTML = `<span>آخر دخول للموقع: ${when}</span><span>${todayPart}</span>`;
 }
 
 function ordersView() {
