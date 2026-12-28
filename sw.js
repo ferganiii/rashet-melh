@@ -1,6 +1,6 @@
 /* Minimal service worker: cache the shell, network-first for pages so the
    menu never goes stale on the owner's phone. */
-const CACHE = 'rm-v9';
+const CACHE = 'rm-v10';
 const SHELL = ['./', './index.html', './assets/css/site.css', './assets/js/app.js', './assets/js/store.js', './assets/js/menu-data.js', './assets/img/favicon.png', './assets/img/logo.png'];
 
 self.addEventListener('install', (e) => {

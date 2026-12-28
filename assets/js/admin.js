@@ -19,6 +19,7 @@ const state = {
   sound: savedPrefs.sound !== false,   // preference; only audible once the browser is unlocked
   audioReady: false,                   // true after the first tap that starts the audio context
   seen: new Set(), loaded: false, alert: null, flashId: null,
+  visits: null, visitsAt: 0,            // آخر قراءة لعدّاد الزيارات
 };
 
 const savePrefs = () => {
@@ -270,6 +271,7 @@ function render() {
   if (state.tab === 'offers') main.innerHTML = offersView();
   if (state.tab === 'settings') main.innerHTML = settingsView();
   wire();
+  if (state.tab === 'orders') loadVisits();
 }
 
 function demoNote() {
@@ -305,6 +307,50 @@ function notifyCard() {
   </div>`;
 }
 
+/* ---------------- زيارات الموقع ----------------
+   عدّاد بسيط على Cloudflare Workers: بيسجّل وقت فتح الموقع بس.
+   من غير كوكيز ومن غير أي بيانات عن الزائر. */
+const VISITS_STATS = 'https://rashet-visits.almadina-parts.workers.dev/stats?k=k7r2m9wq4t8x';
+
+const visitClock = (ms) => new Date(ms).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+const visitDate = (ms) => new Date(ms).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit' });
+const sameCairoDay = (a, b) =>
+  new Date(a).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) === new Date(b).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+
+async function loadVisits(force = false) {
+  if (!force && state.visitsAt && Date.now() - state.visitsAt < 60000) return paintVisits();
+  try {
+    const res = await fetch(VISITS_STATS, { cache: 'no-store' });
+    state.visits = res.ok ? await res.json() : { ok: false };
+  } catch {
+    state.visits = { ok: false };
+  }
+  state.visitsAt = Date.now();
+  paintVisits();
+}
+
+function paintVisits() {
+  const el = document.getElementById('visitLine');
+  if (!el) return;
+  const v = state.visits;
+  if (!v) {
+    el.textContent = 'زيارات الموقع: بيتحمّل…';
+    return;
+  }
+  if (!v.ok) {
+    el.textContent = 'زيارات الموقع: العدّاد مش رادّ دلوقتي';
+    return;
+  }
+  if (!v.total) {
+    el.textContent = 'زيارات الموقع: مفيش زيارات متسجّلة لسه';
+    return;
+  }
+  const now = Date.now();
+  const mins = Math.max(0, Math.round((now - v.last) / 60000));
+  const when = mins < 1 ? 'دلوقتي' : sameCairoDay(v.last, now) ? `النهارده ${visitClock(v.last)}` : `${visitDate(v.last)} · ${visitClock(v.last)}`;
+  el.textContent = `آخر دخول للموقع: ${when} · زيارات النهارده: ${v.todayCount} · الإجمالي: ${v.total}`;
+}
+
 function ordersView() {
   const live = state.orders.filter((o) => ['new', 'preparing', 'delivering'].includes(o.status));
   const today = state.orders.filter((o) => (o.createdAt || 0) >= startOfToday() && o.status !== 'canceled');
@@ -318,6 +364,7 @@ function ordersView() {
     <div>
       <h1>الطلبات</h1>
       <div class="sub">${state.orders.length} طلب في السجل · آخر تحديث ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</div>
+      <div class="sub visitline" id="visitLine">زيارات الموقع: بيتحمّل…</div>
     </div>
     <div class="top__right">
       <a class="btn btn--sm" href="./" target="_blank" rel="noopener">فتح الموقع</a>

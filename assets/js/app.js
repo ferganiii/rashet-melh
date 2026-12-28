@@ -910,9 +910,24 @@ window.addEventListener('scroll', () => {
   $('#hdr').dataset.stuck = window.scrollY > 8 ? '1' : '0';
 }, { passive: true });
 
+/* ---------------- عدّاد الزيارات ----------------
+   بيبعت وقت فتح الصفحة بس لخدمة صغيرة على Cloudflare Workers.
+   من غير كوكيز، ومن غير أي بيانات عن الزائر (مفيش IP ولا متصفح ولا مكان).
+   لو الخدمة وقعت، الموقع بيكمل عادي. */
+const VISITS_HIT = 'https://rashet-visits.almadina-parts.workers.dev/hit';
+
+function logVisit() {
+  try {
+    fetch(VISITS_HIT, { method: 'POST', mode: 'cors', cache: 'no-store', keepalive: true });
+  } catch {
+    /* العدّاد مايوقفش الموقع أبدًا */
+  }
+}
+
 /* ---------------- boot ---------------- */
 
 async function boot() {
+  logVisit();
   try {
     const [settings, items] = await Promise.all([store.getSettings(), store.getMenu()]);
     state.settings = settings;
