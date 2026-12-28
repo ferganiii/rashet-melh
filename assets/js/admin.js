@@ -349,12 +349,13 @@ function paintVisits() {
   const now = Date.now();
   const mins = Math.max(0, Math.round((now - v.last) / 60000));
   const when = mins < 1 ? 'دلوقتي' : sameCairoDay(v.last, now) ? `النهارده ${visitClock(v.last)}` : `${visitDate(v.last)} · ${visitClock(v.last)}`;
-  const times = (v.todayTimes || []).slice(-4).map(visitClock).join(' · ');
-  const extra = (v.todayCount || 0) > 4 ? ` +${visitNum(v.todayCount - 4)}` : '';
-  const todayPart = v.todayCount
-    ? `زيارات النهارده: ${visitNum(v.todayCount)}${times ? ` (${times}${extra})` : ''} · الإجمالي: ${visitNum(v.total)}`
-    : `مفيش زيارات النهارده · الإجمالي: ${visitNum(v.total)}`;
-  el.innerHTML = `<span>آخر دخول للموقع: ${when}</span><span>${todayPart}</span>`;
+  const bare = (ms) => visitClock(ms).replace(/\s*[صم]\s*$/, '');
+  const times = (v.todayTimes || []).slice(-3).map(bare).join(' · ');
+  const more = v.todayCount > 3 ? ` +${visitNum(v.todayCount - 3)}` : '';
+  const rows = [`آخر دخول للموقع: ${when}`];
+  rows.push(v.todayCount ? `زيارات النهارده: ${visitNum(v.todayCount)} · الإجمالي: ${visitNum(v.total)}` : `مفيش زيارات النهارده · الإجمالي: ${visitNum(v.total)}`);
+  if (v.todayCount > 1) rows.push(`أوقات النهارده: ${times}${more}`);
+  el.innerHTML = rows.map((r) => `<span>${r}</span>`).join('');
 }
 
 function ordersView() {
