@@ -350,8 +350,8 @@ function paintVisits() {
   const mins = Math.max(0, Math.round((now - v.last) / 60000));
   const when = mins < 1 ? 'دلوقتي' : sameCairoDay(v.last, now) ? `النهارده ${visitClock(v.last)}` : `${visitDate(v.last)} · ${visitClock(v.last)}`;
   const bare = (ms) => visitClock(ms).replace(/\s*[صم]\s*$/, '');
-  const times = (v.todayTimes || []).slice(-3).map(bare).join(' · ');
-  const more = v.todayCount > 3 ? ` +${visitNum(v.todayCount - 3)}` : '';
+  const times = (v.todayTimes || []).slice(-2).map(bare).join(' · ');
+  const more = v.todayCount > 2 ? ` +${visitNum(v.todayCount - 2)}` : '';
   const rows = [`آخر دخول للموقع: ${when}`];
   rows.push(v.todayCount ? `زيارات النهارده: ${visitNum(v.todayCount)} · الإجمالي: ${visitNum(v.total)}` : `مفيش زيارات النهارده · الإجمالي: ${visitNum(v.total)}`);
   if (v.todayCount > 1) rows.push(`أوقات النهارده: ${times}${more}`);
