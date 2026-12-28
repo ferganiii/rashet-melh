@@ -356,7 +356,7 @@ function paintVisits() {
   const more = v.todayCount > 2 ? ` +${visitNum(v.todayCount - 2)}` : '';
   const rows = [`آخر دخول للموقع: ${when}`];
   rows.push(v.todayCount ? `زيارات النهارده: ${visitNum(v.todayCount)} · الإجمالي: ${visitNum(v.total)}` : `مفيش زيارات النهارده · الإجمالي: ${visitNum(v.total)}`);
-  if (v.todayCount > 1) rows.push(`أوقات النهارده: ${times}${more}`);
+  if (v.todayCount > 1) rows.push(`الأوقات: ${times}${more}`);
   el.innerHTML = rows.map((r) => `<span>${r}</span>`).join('');
 }
 
