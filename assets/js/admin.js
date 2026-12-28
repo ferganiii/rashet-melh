@@ -196,6 +196,8 @@ function renderLogin(err = '') {
     try {
       const ok = await store.login(f.user.value, f.pass.value);
       if (!ok) throw new Error('bad');
+      /* صاحب المطعم/صاحب الديمو بيدخل اللوحة — فزياراته للموقع ماتتحسبش في العدّاد */
+      try { localStorage.setItem('rm.owner.v1', '1'); } catch { /* private mode */ }
       renderShell();
     } catch {
       renderLogin('الاسم أو كلمة السر غلط.');

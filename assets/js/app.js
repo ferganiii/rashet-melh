@@ -918,6 +918,8 @@ const VISITS_HIT = 'https://rashet-visits.almadina-parts.workers.dev/hit';
 
 function logVisit() {
   try {
+    /* اللي دخل لوحة التحكم من الجهاز ده هو صاحب المطعم/صاحب الديمو، فزيارته ماتتحسبش */
+    if (localStorage.getItem('rm.owner.v1')) return;
     fetch(VISITS_HIT, { method: 'POST', mode: 'cors', cache: 'no-store', keepalive: true });
   } catch {
     /* العدّاد مايوقفش الموقع أبدًا */
