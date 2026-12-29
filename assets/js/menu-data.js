@@ -1,4 +1,4 @@
-// Menu data for رشة ملح. Prices in EGP. Edit through the admin panel once the backend is live.
+// Menu data for الياسمين. Prices in EGP. Edit through the admin panel once the backend is live.
 export const categories = [
  {
   "id": "shawarma",
@@ -38,7 +38,7 @@ export const categories = [
  },
  {
   "id": "meals",
-  "name": "وجبات رشة ملح",
+  "name": "وجبات الياسمين",
   "sizes": "",
   "en": "Meals"
  },
@@ -142,7 +142,7 @@ export const items = [
  {
   "id": "shawarma-4",
   "cat": "shawarma",
-  "name": "سندوتش رشة ملح",
+  "name": "سندوتش الياسمين",
   "desc": "",
   "sizes": [
    {
@@ -1878,7 +1878,7 @@ export const items = [
  {
   "id": "arabic-7",
   "cat": "arabic",
-  "name": "وجبة رشة ملح",
+  "name": "وجبة الياسمين",
   "desc": "شرائح عيش، شرائح شاورما، مشروم، موزريلا",
   "sizes": [
    {
@@ -2342,7 +2342,7 @@ export const items = [
  {
   "id": "pizza-26",
   "cat": "pizza",
-  "name": "رشة ملح محشية الأطراف",
+  "name": "الياسمين محشية الأطراف",
   "desc": "",
   "sizes": [
    {

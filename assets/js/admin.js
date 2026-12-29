@@ -169,7 +169,7 @@ function renderLogin(err = '') {
     <div class="login__box">
       <div class="login__brand">
         <svg class="login__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>
-        <span>رشة ملح</span>
+        <span>الياسمين</span>
       </div>
       <h1>دخول لوحة التحكم</h1>
       <p>الطلبات والمنيو هنا. مفيش أي طريقة للدخول غير بحساب الأدمن.</p>
@@ -213,7 +213,7 @@ function renderShell() {
     <aside class="side">
       <div class="side__brand">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>
-        <b>رشة ملح</b>
+        <b>الياسمين</b>
       </div>
       <nav class="side__nav">
         <button data-tab="orders">الطلبات</button>
@@ -635,7 +635,7 @@ function wire() {
     const p = await Notification.requestPermission();
     if (p === 'granted') {
       toast('إشعارات المتصفح اتفعّلت');
-      try { new Notification('رشة ملح', { body: 'الإشعارات شغالة على الجهاز ده.' }); } catch { /* ignore */ }
+      try { new Notification('الياسمين', { body: 'الإشعارات شغالة على الجهاز ده.' }); } catch { /* ignore */ }
     } else {
       toast('المتصفح رفض الإشعارات — تقدر تسمحها من إعدادات الموقع');
     }

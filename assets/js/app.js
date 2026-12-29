@@ -1,4 +1,4 @@
-/* رشة ملح — customer app
+/* الياسمين — customer app
    Vanilla ES modules, no framework, no build step. */
 
 import { categories } from './menu-data.js';
